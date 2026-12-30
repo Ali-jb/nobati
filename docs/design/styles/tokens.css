@@ -1,0 +1,19 @@
+/* Nobati design tokens. Light theme only. Keep in step with design-system.md. */
+@font-face{font-family:"Baloo Bhaijaan 2";src:url(../assets/fonts/BalooBhaijaan2-arabic.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Baloo Bhaijaan 2";src:url(../assets/fonts/BalooBhaijaan2-latin.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2012-203F,U+2212}
+@font-face{font-family:Vazirmatn;src:url(../assets/fonts/Vazirmatn-arabic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;src:url(../assets/fonts/Vazirmatn-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2012-203F,U+2212}
+:root{
+--teal:#14716c;--brick:#b8472f;--brick-dark:#8f3322;--brick-text:#a13a24;--peach:#ffb59c;--glow:#ffd9a0;
+--mist:#e6f4f1;--surface:#fff;--ink:#0c3331;--muted:#3c6260;--night:#16324f;--leaf:#5fae5b;
+--line:#cfe5e1;--field-border:#6f918d;--scrim:rgb(12 51 49 / .55);
+--font-heading:"Baloo Bhaijaan 2",Vazirmatn,Tahoma,sans-serif;--font-body:Vazirmatn,Tahoma,sans-serif;
+--text-number:800 76px/88px var(--font-heading);--text-display:800 40px/56px var(--font-heading);
+--text-title:800 28px/40px var(--font-heading);--text-heading:800 20px/30px var(--font-heading);
+--text-button:700 17px/26px var(--font-body);--text-body:400 16px/26px var(--font-body);
+--text-small:400 14px/22px var(--font-body);--text-tab:500 13px/18px var(--font-body);
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-12:48px;
+--radius-field:16px;--radius-card:28px;--radius-pill:999px;
+--fast:120ms;--panel:240ms;--unlock:600ms;--ease:cubic-bezier(.2,.8,.2,1);
+--focus:0 0 0 2px #fff,0 0 0 5px var(--ink)}
+@media(prefers-reduced-motion:reduce){:root{--fast:0ms;--panel:0ms;--unlock:0ms}}
