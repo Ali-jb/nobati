@@ -22,29 +22,28 @@ def thanked(house: House, me: str, on: str) -> bool:
     return any(t.by == me and t.on == on for t in house[GamePart].thanks)
 
 
-def _thankable(house: House, turn: Turn, now: Moment) -> bool:
+def _thankable(house: House, now: Moment) -> list[Turn]:
     """Done, still shown, and by someone who is still here."""
-    return (
-        turn.state == "done"
-        and any(t.id == turn.id for t in week.seen(house, now))
-        and any(m.id == turn.done_by for m in house_api.members(house))
-    )
+    here = {m.id for m in house_api.members(house)}
+    return [t for t in week.seen(house, now) if t.state == "done" and t.done_by in here]
 
 
-def can(house: House, me: str, turn_id: str, now: Moment) -> list[str]:
-    turn = next((t for t in week.seen(house, now) if t.id == turn_id), None)
-    if (
-        turn is None
-        or not _thankable(house, turn, now)
-        or turn.done_by == me
-        or thanked(house, me, _on_turn(turn))
-    ):
-        return []
-    return ["sendThanks"]
+def _is_active(house: House, me: str) -> bool:
+    return any(m.id == me for m in house_api.active(house))
+
+
+def turns_to_thank(house: House, me: str, now: Moment) -> set[str]:
+    """The turns for which sendThanks would do something now."""
+    if not _is_active(house, me):
+        return set()
+    given = {t.on for t in house[GamePart].thanks if t.by == me}
+    return {t.id for t in _thankable(house, now) if t.done_by != me and _on_turn(t) not in given}
 
 
 def can_thank_line(house: House, me: str, member: str, now: Moment) -> bool:
-    return member != me and not thanked(house, me, _on_line(last_week(now), member))
+    if member == me or not _is_active(house, me):
+        return False
+    return not thanked(house, me, _on_line(last_week(now), member))
 
 
 def _give(house: House, me: str, to: str, on: str, key: str, values: Data, now: Moment) -> None:
@@ -65,7 +64,7 @@ def send(house: House, me: str, data: Data, now: Moment) -> None:
             raise Refused("not_found")
         if turn.state == "done" and turn.done_by == me:
             raise Refused("bad_input")
-        if not _thankable(house, turn, now):
+        if not any(t.id == turn.id for t in _thankable(house, now)):
             raise Refused("not_possible")
         _give(house, me, turn.done_by or "", _on_turn(turn), "thanks_turn", {"chore": turn.name}, now)
         return

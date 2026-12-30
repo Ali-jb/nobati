@@ -73,7 +73,7 @@ Type `Turn` (see its `model.py`): among others `id`, `chore`, `name`, `type`, `w
 
 | Function | Does |
 |---|---|
-| `can(house, me, turn, now) -> list[str]` | `["sendThanks"]` if I can thank for this turn now, else empty. The shell adds it to the turn's `can`. |
+| `turns_to_thank(house, me, now) -> set[turn id]` | The turns I can thank for now. The shell adds `sendThanks` to their `can`. |
 
 ## Events
 

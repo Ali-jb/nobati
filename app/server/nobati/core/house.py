@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from functools import cached_property
 from random import Random
 from typing import Any, cast
 
@@ -28,7 +29,9 @@ class House:
     parts: dict[type[Part], Part] = field(default_factory=dict)
 
     def __getitem__[P: Part](self, kind: type[P]) -> P:
-        return cast(P, self.parts.setdefault(kind, kind()))
+        if kind not in self.parts:
+            self.parts[kind] = kind()
+        return cast(P, self.parts[kind])
 
 
 @dataclass
@@ -41,11 +44,11 @@ class Moment:
     send: Callable[..., None]  # send(house, "turn_done", turn=...) tells the modules that listen
     go_to: Callable[[House, datetime], Moment]  # plays a sample house up to a later time (DEMO-4)
 
-    @property
+    @cached_property
     def today(self) -> date:
         return house_day(self.at)
 
-    @property
+    @cached_property
     def week(self) -> date:
         return week_start(self.today)
 

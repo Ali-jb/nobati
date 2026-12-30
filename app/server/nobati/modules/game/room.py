@@ -11,13 +11,14 @@ NEEDS = {"tea": "shelf"}  # GAME-3
 GOAL = 16
 
 
+def _still_needs(house: House, item: str, now: Moment) -> str | None:
+    if item in NEEDS and NEEDS[item] not in house[GamePart].items:
+        return NEEDS[item]
+    return None if item in FREE or plan.has_everything(house, now) else "plus"
+
+
 def _allowed(house: House, item: str, now: Moment) -> bool:
-    items = house[GamePart].items
-    return (
-        item not in items
-        and (item not in NEEDS or NEEDS[item] in items)
-        and (item in FREE or plan.has_everything(house, now))
-    )
+    return item not in house[GamePart].items and _still_needs(house, item, now) is None
 
 
 def _order(house: House) -> list[str]:
@@ -69,9 +70,10 @@ def choose(house: House, me: str, data: Data, now: Moment) -> None:
     part = house[GamePart]
     if _next(house, now) is not None and _chooser(house) != me:
         raise Refused("not_yours")
-    if item in part.items or (item in NEEDS and NEEDS[item] not in part.items):
+    needs = _still_needs(house, item, now)
+    if item in part.items or needs not in (None, "plus"):
         raise Refused("not_possible")
-    if not _allowed(house, item, now):
+    if needs == "plus":
         raise Refused("needs_plus")
     part.choice, part.choice_by = item, me
 
@@ -86,4 +88,5 @@ def view(house: House, now: Moment) -> Data:
         "bar": part.bar,
         "goal": GOAL,
         "complete": len(part.items) == len(ITEMS),
+        "missing": [{"item": i, "needs": _still_needs(house, i, now)} for i in ITEMS if i not in part.items],
     }

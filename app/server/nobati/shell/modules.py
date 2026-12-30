@@ -61,8 +61,9 @@ def view(house: House, me: str, now: Moment) -> dict[str, Any]:
     for module in MODULES:
         if hasattr(module, "view"):
             seen |= module.view(house, me, now)
-    for turn in seen.get("turns", []):  # thanks belong to a later module than the turns
-        turn["can"] += getattr(game, "can", lambda *_: [])(house, me, turn["id"], now)
+    to_thank = game.turns_to_thank(house, me, now)  # thanks belong to a later module than the turns
+    for turn in seen.get("turns", []):
+        turn["can"] += ["sendThanks"] if turn["id"] in to_thank else []
     if "house" in seen:  # someone who left is named only while a turn here names them
         named = {t[who] for t in seen.get("turns", []) for who in ("owner", "done_by")}
         seen["house"]["former"] = [f for f in seen["house"]["former"] if f["id"] in named]

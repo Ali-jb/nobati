@@ -14,8 +14,8 @@ KEPT = timedelta(weeks=5)  # as long as the week module keeps turns
 PARTS = [GamePart]
 
 
-def can(house: House, me: str, turn: str, now: Moment) -> list[str]:
-    return thanks.can(house, me, turn, now)
+def turns_to_thank(house: House, me: str, now: Moment) -> set[str]:
+    return thanks.turns_to_thank(house, me, now)
 
 
 def view(house: House, me: str, now: Moment) -> dict[str, Any]:
