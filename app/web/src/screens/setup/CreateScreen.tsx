@@ -11,8 +11,8 @@ import { Frame } from './Frame';
 export function CreateScreen({ onBack, onCreated }: { onBack: () => void; onCreated?: () => void }) {
   const [house, setHouse] = useState('');
   const [name, setName] = useState('');
-  // Empty becomes the default cat name on the server (HOUSE-1).
-  const [cat, setCat] = useState('');
+  // Emptied, it becomes the default cat name on the server again (HOUSE-1).
+  const [cat, setCat] = useState(() => t('ready.cat'));
   const [tried, setTried] = useState(false);
   const create = useCommand('createHouse');
 

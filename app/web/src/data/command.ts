@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { CommandName, Commands } from '../gen/api';
-import { t } from '../text';
+import { copy } from '../gen/copy';
+import { type CopyKey, t } from '../text';
 import { type CommandResult, Failure, postCommand } from './api';
 import { putView, refreshView, useOffline } from './view';
 
@@ -17,6 +18,11 @@ function useAfter(active: boolean, delay: number): boolean {
     };
   }, [active, delay]);
   return active && passed;
+}
+
+/** A code without a text of its own reads as a lost connection. */
+export function errorText(code: string): string {
+  return t(`error.${code in copy.error ? code : 'connection'}` as CopyKey);
 }
 
 /**
@@ -36,7 +42,7 @@ export function useCommand<N extends CommandName>(name: N) {
 
   return {
     send: (input: Commands[N]['in']) => mutation.mutateAsync(input).catch(() => undefined),
-    error: error ? t(`error.${error instanceof Failure ? error.code : 'connection'}`) : null,
+    error: error ? errorText(error instanceof Failure ? error.code : 'connection') : null,
     reset: mutation.reset,
     button: { isDisabled: mutation.isPending || offline, isWaiting },
   };

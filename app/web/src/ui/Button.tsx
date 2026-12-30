@@ -8,12 +8,16 @@ export interface ButtonProps extends Omit<AriaProps, 'children' | 'className' | 
   isWaiting?: boolean;
   /** For a soft button on the mist background. */
   onMist?: boolean;
+  /** For a button inside a row. */
+  isSmall?: boolean;
   about?: string;
   children: ReactNode;
 }
 
-export function Button({ variant = 'brick', isWaiting, onMist, about, children, ...props }: ButtonProps) {
-  const classes = ['btn', variant === 'brick' ? '' : variant, onMist ? 'on-mist' : ''];
+export function Button(all: ButtonProps) {
+  const { variant = 'brick', isWaiting, onMist, isSmall, about, children, ...props } = all;
+  const look = variant === 'brick' ? '' : variant;
+  const classes = ['btn', look, onMist ? 'on-mist' : '', isSmall ? 'small' : ''];
   return (
     <AriaButton {...props} className={classes.filter(Boolean).join(' ')} data-about={about}>
       {isWaiting ? t('common.wait') : children}

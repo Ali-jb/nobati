@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Failure, postCommand } from '../../data/api';
-import { useCommand } from '../../data/command';
+import { errorText, useCommand } from '../../data/command';
 import { t } from '../../text';
 import { Button } from '../../ui/Button';
 import { ErrorLine } from '../../ui/ErrorLine';
@@ -43,7 +43,7 @@ export function JoinScreen({ code, onBack, onCreate }: Props) {
   if (!invite) {
     return (
       <Frame step={1} onBack={onBack}>
-        <ErrorLine error={preview.error ? t(`error.${failed ?? 'connection'}`) : null} />
+        <ErrorLine error={preview.error ? errorText(failed ?? 'connection') : null} />
       </Frame>
     );
   }

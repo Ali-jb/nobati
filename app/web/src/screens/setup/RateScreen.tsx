@@ -90,19 +90,21 @@ export function RateScreen({ view, onBack, onDone }: ScreenProps) {
         </i>
         <h2>{chore.name}</h2>
         <p>{t('chore.times_a_week', { n: chore.days.length })}</p>
-        <Choice
-          key={chore.id}
-          variant="rate"
-          label={t('rate.title')}
-          hideLabel
-          options={([1, 2, 3, 4, 5] as const).map((n) => ({ value: `${n}`, label: number(n) }))}
-          value={value ? `${value}` : null}
-          onChange={(v) => {
-            setCurrent(chore.id);
-            setPicked({ ...picked, [chore.id]: Number(v) as Rating });
-          }}
-          ends={[t('rate.easy'), t('rate.hate')]}
-        />
+        <div className="gap">
+          <Choice
+            key={chore.id}
+            variant="rate"
+            label={t('rate.title')}
+            hideLabel
+            options={([1, 2, 3, 4, 5] as const).map((n) => ({ value: `${n}`, label: number(n) }))}
+            value={value ? `${value}` : null}
+            onChange={(v) => {
+              setCurrent(chore.id);
+              setPicked({ ...picked, [chore.id]: Number(v) as Rating });
+            }}
+            ends={[t('rate.easy'), t('rate.hate')]}
+          />
+        </div>
       </div>
       <Dots chores={chores} now={chore.id} onGo={go} />
     </Frame>

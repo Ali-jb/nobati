@@ -1,5 +1,5 @@
 // SCREEN-30: add or edit one chore.
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { useCommand } from '../data/command';
 import type { Chore, Commands } from '../gen/api';
 import { t } from '../text';
@@ -10,6 +10,7 @@ import { Panel } from '../ui/Panel';
 import { TextField } from '../ui/TextField';
 import { DaysField } from './DaysField';
 import { IconField } from './IconField';
+import { PlanPanel } from './PlanPanel';
 
 type Rating = NonNullable<Chore['my_rating']>;
 type Edit = Omit<Commands['editChore']['in'], 'chore'>;
@@ -40,6 +41,12 @@ export function ChorePanel({ chore, living, onClose, onSuggested }: Props) {
   const forEveryone = useCommand('doForEveryone');
   const [didForEveryone, setDidForEveryone] = useState(false);
   const save = chore ? edit : add;
+  // A chore the plan has no room for opens the plan; what is typed stays underneath (PLAN-3).
+  const [isPlanOpen, setPlanOpen] = useState(false);
+  const needsPlus = add.error === t('error.needs_plus');
+  useEffect(() => {
+    if (needsPlus) setPlanOpen(true);
+  }, [needsPlus]);
 
   const isRated = type === 'turn' || type === 'split';
   // In a living house a new chore, or another type or number of days, changes the deal (CHORE-9).
@@ -146,6 +153,7 @@ export function ChorePanel({ chore, living, onClose, onSuggested }: Props) {
           </Button>
         )}
       </form>
+      <PlanPanel isOpen={isPlanOpen} onOpenChange={setPlanOpen} />
     </Panel>
   );
 }

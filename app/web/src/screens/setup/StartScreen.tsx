@@ -29,7 +29,7 @@ function MoveCode() {
     >
       <TextField label={t('start.move_enter')} value={code} onChange={setCode} maxLength={8} />
       <Button type="submit" variant="soft" onMist {...move.button}>
-        {t('start.move_enter')}
+        {t('start.move_submit')}
       </Button>
       <ErrorLine error={move.error} />
     </form>
