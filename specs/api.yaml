@@ -54,7 +54,7 @@ commands:
   addChore: {in: {name: text, icon: optional icon, type: optional daily|turn|split|own, days: optional list of day, rating: optional 1-5}, fails: [limit, name_taken, needs_plus]}
   editChore: {in: {chore: id, name: optional text, icon: optional icon, type: optional daily|turn|split|own, days: optional list of day, rating: optional 1-5}, fails: [busy, limit, name_taken, need_chore, not_found]}
   removeChore: {in: {chore: id}, fails: [busy, need_chore, not_found]}
-  answerChange: {in: {change: id, accept: bool, rating: optional 1-5}, fails: [not_found, not_yours]}
+  answerChange: {in: {change: id, accept: bool, rating: optional 1-5}, fails: [not_found, not_possible, not_yours]}
   withdrawChange: {in: {change: id}, fails: [not_found, not_possible, not_yours]}
 
   # Setup and agreement
@@ -122,7 +122,7 @@ view:
       chore: chore or null                                 # as it would become: name, icon, type and days
       chore_id: id or null
       member: member id or null
-      by: member id
+      by: member id or null                                # null after they left
       accepted: [member id]
       needs_me: bool
       starts: date or null                                 # null for remove_member

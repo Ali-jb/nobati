@@ -10,7 +10,10 @@ Each milestone ends with everything on `main`, all checks passing, and something
 | 4 | **Fun and sample house:** room, thanks, recap, plan, demo | The sample house plays the whole story through the API |
 | 5 | **Screens:** setup, then the three tabs, then panels | The story can be played on a phone |
 | 6 | **Ready to show:** quality rules, first real release | All scenarios pass, and the founder has tried it |
-| 7 | **Rebuild drill:** delete one module and rebuild it only from the specs | It passes without changing any spec. Every question that comes up is a gap to fix. |
+
+**To show something sooner** (founder, 2026-12-30): screens are built next to the server instead of after it, and the main story comes first: guess, total, split and "This week". Moving in and out, payment and settings follow.
+
+**Later, not now:** a rebuild drill, in which one module is deleted and rebuilt only from the specs, without changing any of them.
 
 Within a milestone, each area follows the steps in [testing.md](testing.md).
 

@@ -63,7 +63,7 @@ scenarios:
     steps:
       - {as: sara, open: /}
       - {as: sara, shows: [common.app, common.tagline, start.create, start.demo, start.join_hint]}
-      - {as: sara, hides: [demo.label, tabs.week]}
+      - {as: sara, hides: [demo.next_week, tabs.week]}
       - {as: sara, check: accessibility}
       - {as: sara, check: fits}
       - {as: sara, size: [360, 640]}

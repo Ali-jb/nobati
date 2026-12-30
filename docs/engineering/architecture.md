@@ -54,14 +54,7 @@ def view(house, me, now) -> dict: ...                       # its part of the vi
 - The time, random choices and new ids are passed in, never fetched. The same input always gives the same result, which is what makes the scenarios reliable.
 - `Refused(code)` is the only expected error, with a code from `specs/api.yaml`. Anything else is a bug: the house stays unchanged, the caller gets status 500, and the log keeps the details without personal data.
 
-**Events** are plain function calls within the same request, in a fixed order, listed in one place in the shell:
-
-| Event | Sent by | Heard by |
-|---|---|---|
-| `member_active`, `member_left` | house | setup, chores, week, game |
-| `chore_changed` | chores | setup, week |
-| `split_accepted` | setup | house, week |
-| `turn_done`, `turn_undone` | week | split (credit and rounds), game |
+**Events** are plain function calls within the same request, in a fixed order. They and the functions that modules offer each other are listed in [modules.md](modules.md).
 
 `split` hears about turns through the shell and keeps only its own numbers. It never calls another module.
 

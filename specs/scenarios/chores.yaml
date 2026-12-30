@@ -340,6 +340,21 @@ scenarios:
       - {now: "sat+2 10:00"}
       - {as: sara, see: {changes: {count: 0}, chores.windows.type: split, turns.windows@sun+2.state: planned}}
 
+  - id: CHORE-S29
+    title: When someone leaves, their open changes end and their accepted ones go on
+    covers: [CHORE-15, CHORE-17]
+    start: trio
+    steps:
+      - {as: sara, do: removeChore, with: {chore: trash}, call: no_trash}
+      - {as: sara, do: removeChore, with: {chore: dusting}, call: no_dusting}
+      - {as: nima, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: arash, do: answerChange, with: {change: no_dusting, accept: false}, fails: not_possible}
+      - {as: sara, do: leaveHouse}
+      - {as: nima, see: {changes: {count: 1}, changes.no_dusting.state: accepted, changes.no_dusting.by: null}}
+      - {now: "sat+1 10:00"}
+      - {as: nima, see: {chores.dusting: absent, chores.trash.type: split, changes: {count: 0}}}
+
   - id: CHORE-S28
     title: An open change also needs a member who has become active since
     covers: [CHORE-17]

@@ -105,7 +105,7 @@ scenarios:
       - {as: sara, see: {changes.no_dusting.accepted: [sara, nima]}}
       - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
       - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
-      - {as: arash, see: {changes: []}}
+      - {as: arash, see: {changes: {count: 1}, changes.no_dusting.state: accepted, changes.no_dusting.accepted: [sara, nima, arash]}}
 
   - id: BASE-S09
     title: Asking, taking and doing a turn can each be repeated without a second effect

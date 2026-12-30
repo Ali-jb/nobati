@@ -304,7 +304,7 @@ scenarios:
     covers: [SPLIT-8, SPLIT-12]
     start: house
     steps:
-      - {as: sara, do: addChore, with: {name: ظرف‌ها, icon: dishes, type: daily, days: [sat, sun, mon, tue, wed, thu, fri]}}
+      - {as: sara, do: addChore, with: {name: ظرف‌ها, icon: dishes, type: daily}}
       - {as: sara, do: addChore, with: {name: اتو, icon: ironing, type: own}, call: ironing}
       - {as: sara, do: finishChores}
       - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}

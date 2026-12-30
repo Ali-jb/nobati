@@ -52,7 +52,7 @@ scenarios:
     covers: [WEEK-2]
     start: trio_draft
     steps:
-      - {as: sara, do: addChore, with: {name: آشپزی, icon: cooking, type: daily, days: [sat, sun, mon, tue, wed, thu, fri]}, call: cooking}
+      - {as: sara, do: addChore, with: {name: آشپزی, icon: cooking, type: daily}, call: cooking}
       - {as: sara, do: acceptSplit}
       - {as: nima, do: acceptSplit}
       - {as: arash, do: acceptSplit}

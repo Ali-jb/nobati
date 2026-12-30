@@ -12,8 +12,8 @@ What each screen shows and does. Looks are in the design system, and drawn scree
 
 ## Start, create, join
 
-- **SCREEN-6** Start screen: the logo, the tagline, `start.create` as the main button, `start.demo` as the soft one, a line that explains how to join, and `start.move_enter`, which opens a field for a move code. `start.demo` opens a sample house at `story`.
-- **SCREEN-7** Create screen: house name, my name and cat name. The cat name is filled in with «کوکو», with three suggestions beside it.
+- **SCREEN-6** Start screen: the logo, the tagline, `start.create` as the main button, `start.demo` as the soft one, a line that explains how to join, and `start.move_enter`, which opens a field for a move code with the button `start.move_submit`. `start.demo` opens a sample house at `story`.
+- **SCREEN-7** Create screen: house name, my name and cat name. The cat name is filled in with `ready.cat` («کوکو»), with three suggestions beside it.
 - **SCREEN-8** Join screen: the house name and how many people are in it, one field for my name, and one button. If the house is full or the link is bad, it says so and offers `start.create` instead.
 
 ## Setup
@@ -52,7 +52,7 @@ What each screen shows and does. Looks are in the design system, and drawn scree
 ## Chores and settings
 
 - **SCREEN-29** The chore list shows name, answer to who does it and how often. Changes that need my answer come first with the pill `chores.your_opinion`. Other open changes show `chores.waiting`, and accepted ones `chores.starts`. The chore itself stays in the list as it is now. The main button is `chores.add`. While a change needs me, the tab has a dot, which screen readers hear as `tabs.needs_you`.
-- **SCREEN-30** The chore panel has the name, the icon, the question «کی انجامش بده؟» with its four answers, the days, and my own rating for `turn` and `split`. `own` chores also show `chore.for_everyone`. Before saving a change that needs everyone, it says so with `chore.needs_all`.
+- **SCREEN-30** The chore panel has the name, the icon, the question «کی انجامش بده؟» with its four answers, the days, and my own rating for `turn` and `split`. Screen readers hear an icon as its chore's ready-made name (CHORE-4), and `other` as `chore.icon_other`. `own` chores also show `chore.for_everyone`. Before saving a change that needs everyone, it says so with `chore.needs_all`.
 - **SCREEN-31** The change panel says who suggested what and when it would start, who has agreed so far, and asks for my rating when needed. Buttons: `change.yes` and `change.no`. For the person who suggested it: `change.withdraw`. Someone who might be removed sees `change.remove_me` and no buttons.
 - **SCREEN-32** Settings: house, cat and own name, invite link, opening on another device, make-up cards, plan, the balance line, removing a member and leaving. Leaving and removing ask once more before they happen.
 - **SCREEN-33** The plan panel shows the current state and last day, what is included, the two prices and `plan.buy`. After buying it says `plan.free_for_now`.

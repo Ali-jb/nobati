@@ -30,6 +30,7 @@ start:
   demo: یه خونه‌ی نمونه ببینم
   join_hint: هم‌خونه‌ت قبلاً ساخته؟ لینک دعوت رو ازش بگیر.
   move_enter: کد داری؟ اینجا بزنش
+  move_submit: باز کن
 create:
   title: خونه‌تون رو بسازین
   house: اسم خونه
@@ -65,6 +66,7 @@ chore:
   edit_title: "{chore}"
   name: اسم کار
   icon: شکل
+  icon_other: یه چیز دیگه
   who: کی انجامش بده؟
   daily: هر روز یک نفر
   daily_hint: به ترتیب، روزی یک نفر
@@ -291,3 +293,30 @@ error:
   form_house: برای خونه یه اسم بذار.
   form_name: اسمت رو بنویس.
   form_chore: اسم کار رو بنویس.
+
+# What a new house starts with. The server reads these.
+ready:
+  cat: کوکو                      # HOUSE-1
+  chores:                        # CHORE-4, by icon
+    dishes: ظرف‌ها
+    cooking: آشپزی
+    toilet: سرویس بهداشتی
+    vacuuming: جاروبرقی
+    trash: زباله
+    groceries: خرید
+    kitchen: آشپزخونه
+    dusting: گردگیری
+    ironing: اتو
+    laundry: لباس‌شویی
+  cards:                         # WEEK-21
+    - دسر جمعه با تو
+    - چای عصر با تو
+    - یه نوبت ظرف اضافه
+    - صبحونه‌ی جمعه با تو
+    - انتخاب فیلم با بقیه
+    - یه بغل نون تازه
+  demo:                          # DEMO-1
+    house: خونه‌ی سپیدار
+    sara: سارا
+    nima: نیما
+    arash: آرش

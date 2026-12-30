@@ -198,7 +198,7 @@ scenarios:
       - {now: "sat+1 03:59"}
       - {as: mina, see: {me.status: arriving}}
       - {now: "sat+1 04:00"}
-      - {as: mina, see: {me.status: active, step: home, turns.groceries@tue+1.owner: mina, turns.dishes@mon+1.owner: mina}}
+      - {as: mina, see: {me.status: active, step: home, turns.toilet@thu+1.owner: mina, turns.groceries@tue+1.owner: sara, turns.dishes@mon+1.owner: mina}}
 
   - id: HOUSE-S17
     title: The arriving member can swap in the draft too
@@ -306,6 +306,16 @@ scenarios:
       - {as: sara, do: proposeRemoval, with: {member: arash}, call: removal}
       - {as: nima, do: answerChange, with: {change: removal, accept: false}}
       - {as: sara, see: {house.members: {count: 3}, changes: {count: 0}, news.0.key: removal_declined, news.0.values.name: آرش}}
+
+  - id: HOUSE-S34
+    title: A removal ends when only the two people it is about are left
+    covers: [HOUSE-20, CHORE-17]
+    start: trio
+    steps:
+      - {as: sara, do: proposeRemoval, with: {member: arash}, call: removal}
+      - {as: nima, do: leaveHouse}
+      - {as: sara, see: {house.members: {count: 2}, changes: {count: 0}}}
+      - {as: arash, see: {me.status: active, changes: {count: 0}}}
 
   - id: HOUSE-S27
     title: In a house of two, nobody can remove the other
