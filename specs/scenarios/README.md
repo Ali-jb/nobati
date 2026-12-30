@@ -80,6 +80,7 @@ A text matches when it is part of what is visible, of the content of a field, or
 | `size: [360, 640]` | Change the window |
 | `check: accessibility` | The automatic accessibility check finds nothing on this screen |
 | `check: download`, `quick_return`, `own_server`, `installable` | Described at the top of `screens-quality.yaml` |
+| `check: keyboard` | Pressing Tab goes through this screen, and nothing that gets the focus is hidden behind something else |
 | `check: fits` | Nothing is cut off or overlaps, and the page does not scroll sideways |
 
 Numbers from the rate screen use the key `rate.value`, whose text is the number itself in Persian digits.

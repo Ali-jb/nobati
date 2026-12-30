@@ -19,11 +19,11 @@ What each screen shows and does. Looks are in the design system, and drawn scree
 ## Setup
 
 - **SCREEN-9** Chores in setup: first the template and "do you usually eat together?" with nothing chosen. The second answer sends both and shows the list. Back shows the questions again, and answering them replaces the list. Each row opens the chore panel. The main button is `chores.continue`.
-- **SCREEN-10** Invite screen: the link with a share button that uses the phone's own sharing or copies the link, the people who are in, and `invite.everyone` as the main button, disabled until two people are in.
+- **SCREEN-10** Invite screen: the link with a share button that uses the phone's own sharing or copies the link, the people who are in, and `invite.everyone` as the main button, disabled until two people are in. Until then `invite.alone` above it says why.
 - **SCREEN-11** Guess screen: slider in steps of 5 that starts at 50, a house that lights up with it, and the privacy line under the title. In a house of two, the line is `guess.shared` instead of `guess.private`. After sending, the app goes straight on to the next step.
 - **SCREEN-12** Total screen: the total, how many people it is from, one house for every started 100%, and the text `total.over` above 100 or `total.under` at 100 or less. It never shows who guessed what.
 - **SCREEN-13** Rate screen: one chore at a time with its name, how often it happens and five choices. Nothing is chosen at first, and the button is disabled until something is. Icons of all chores below show which are done, and tapping one goes to it. The last button says `rate.finish`.
-- **SCREEN-14** Wait screen: the sleeping cat, a line that the rest is on its way (`wait.text`, or `wait.arriving` for an arriving member), and who else has finished. It never says who is missing. While the house is still open to new people it also shows `invite.everyone`.
+- **SCREEN-14** Wait screen: the sleeping cat, a line that the rest is on its way (`wait.text`, or `wait.arriving` for an arriving member), and who else has finished. It never says who is missing. While the house is still open to new people it also shows `invite.everyone`, as on the invite screen.
 - **SCREEN-15** Agree screen: each person with their chores, below that the `daily` and `own` chores without names, who has accepted, `agree.accept` and `agree.swap`. After I have accepted, the main button becomes the line `agree.accepted_by_me`. `agree.why` opens a panel with `agree.why_text`.
 - **SCREEN-16** Swap panel: pick one chore of one person, then one of another. The second list leaves out chores of the first person. Confirming swaps them. `agree.changed` shows while the draft is `changed` for me.
 

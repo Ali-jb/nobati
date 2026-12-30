@@ -85,6 +85,18 @@ scenarios:
       - {as: sara, open: /}
       - {as: sara, check: installable}
 
+  - id: QUAL-S58
+    title: With only a keyboard, what is selected never hides behind the bars at the bottom
+    covers: [QUAL-14]
+    start: trio
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, check: keyboard}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, check: keyboard}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, check: keyboard}
+
   - id: QUAL-S56
     title: A name with markup in it is shown letter by letter
     covers: [QUAL-10]

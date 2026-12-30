@@ -184,6 +184,7 @@ scenarios:
       - {as: sara, open: /}
       - {as: sara, shows: [invite.title, invite.text, {text: سارا}, {key: common.progress, n: 2}]}
       - {as: sara, disabled: invite.everyone}
+      - {as: sara, shows: [invite.alone]}
       - {as: sara, check: accessibility}
       - {as: sara, check: fits}
       - {as: sara, size: [360, 640]}
@@ -195,6 +196,7 @@ scenarios:
       - {as: sara, open: /}
       - {as: sara, shows: [{text: نیما}]}
       - {as: sara, enabled: invite.everyone}
+      - {as: sara, hides: [invite.alone]}
       - {as: sara, tap: invite.everyone}
       - {as: sara, shows: [guess.title]}
 
