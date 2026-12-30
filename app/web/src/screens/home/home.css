@@ -1,0 +1,24 @@
+/* What the design styles lack for the home. Tokens only. */
+.roomtop { position: relative }
+
+/* The demo bar is not part of the app, and looks it. */
+.demo { max-width: 480px; margin: 0 auto; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--night); color: var(--surface) }
+.demo p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); font: var(--text-small) }
+.demo button { min-height: 44px; padding: 0 var(--space-3); border: 1.5px dashed var(--surface); border-radius: var(--radius-field); background: none; color: var(--surface); font: var(--text-small) }
+.demo button[aria-pressed="true"] { border-style: solid; background: var(--surface); color: var(--ink); font-weight: 700 }
+.demo button[data-disabled] { cursor: default; opacity: .7 }
+
+.one { display: grid; gap: var(--space-2); margin-top: var(--space-4) }
+.card h1.open-title { font: var(--text-heading) }
+.message-error { margin-top: var(--space-2); font: var(--text-small) }
+.after-card { margin-top: var(--space-4) }
+.cat .close { float: inline-end; margin-inline-start: var(--space-2) }
+
+button.line { width: 100%; min-height: 48px; align-items: center; padding-inline: 0; background: none; text-align: start }
+button.line > span { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2) }
+
+.cards button { height: 132px; border-radius: var(--radius-field) }
+.cards-chosen { display: grid; justify-items: center; margin-block: var(--space-4) }
+.cards-chosen div.front { width: 70%; height: auto; min-height: 180px; padding: var(--space-4); animation: turn var(--panel) var(--ease) }
+@keyframes turn { from { transform: rotateY(90deg) } }
+@media (prefers-reduced-motion: reduce) { .cards-chosen div.front { animation: none } }

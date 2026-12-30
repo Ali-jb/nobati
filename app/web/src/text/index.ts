@@ -48,6 +48,11 @@ export function percent(n: number): string {
   return MARK + t('common.percent', { n });
 }
 
+/** The weekday name of a date, or of a date and time. */
+export function weekday(iso: string): string {
+  return t(`days.${DAYS[new Date(`${iso.slice(0, 10)}T12:00:00Z`).getUTCDay()] ?? 'sat'}`);
+}
+
 /** A date such as 2026-12-28 as weekday, day and Jalali month. */
 export function date(iso: string): string {
   const moment = new Date(`${iso.slice(0, 10)}T12:00:00Z`);

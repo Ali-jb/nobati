@@ -4,7 +4,7 @@ import { t } from '../text';
 
 export interface ButtonProps extends Omit<AriaProps, 'children' | 'className' | 'isPending'> {
   /** brick is the one main button of a screen or panel. */
-  variant?: 'brick' | 'soft' | 'quiet';
+  variant?: 'brick' | 'soft' | 'quiet' | 'warm';
   isWaiting?: boolean;
   /** For a soft button on the mist background. */
   onMist?: boolean;
