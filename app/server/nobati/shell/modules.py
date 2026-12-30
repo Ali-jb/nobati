@@ -6,9 +6,18 @@ from types import ModuleType
 from typing import Any
 
 from ..core import Command, House, Moment, Part
-from ..core.time import day_begins, day_index, house_day
+from ..core.time import day_begins, day_index, house_day, written
+from ..modules.chores import api as chores
+from ..modules.demo import api as demo
+from ..modules.game import api as game
+from ..modules.house import api as house_
+from ..modules.plan import api as plan
+from ..modules.setup import api as setup
+from ..modules.split import api as split
+from ..modules.week import api as week
 
-MODULES: list[ModuleType] = []  # in the order of docs/engineering/architecture.md
+# The order of docs/engineering/modules.md
+MODULES: list[ModuleType] = [split, plan, house_, chores, setup, week, game, demo]
 
 type Handler = Callable[..., None]
 
@@ -46,6 +55,15 @@ def catch_up(house: House, now: Moment, at_moment: Callable[[Any], Moment]) -> b
 
 
 def view(house: House, me: str, now: Moment) -> dict[str, Any]:
-    return {
-        k: v for module in MODULES if hasattr(module, "view") for k, v in module.view(house, me, now).items()
+    seen: dict[str, Any] = {
+        "time": {"now": written(now.at), "today": now.today.isoformat(), "week_start": now.week.isoformat()}
     }
+    for module in MODULES:
+        if hasattr(module, "view"):
+            seen |= module.view(house, me, now)
+    for turn in seen.get("turns", []):  # thanks belong to a later module than the turns
+        turn["can"] += getattr(game, "can", lambda *_: [])(house, me, turn["id"], now)
+    if "house" in seen:  # someone who left is named only while a turn here names them
+        named = {t[who] for t in seen.get("turns", []) for who in ("owner", "done_by")}
+        seen["house"]["former"] = [f for f in seen["house"]["former"] if f["id"] in named]
+    return seen

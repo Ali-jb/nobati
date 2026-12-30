@@ -7,6 +7,7 @@ import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 from typing import Any
 
 from ..core import House, Moment, Refused
@@ -76,7 +77,13 @@ class Service:
         def send(target: House, event: str, **values: Any) -> None:
             modules.send(target, event, now, **values)
 
-        now = Moment(at=at, random=self.random, new_id=lambda: secrets.token_hex(6), send=send)
+        def go_to(target: House, later: datetime) -> Moment:
+            moment = self.moment(target, later)
+            modules.catch_up(target, moment, self._moments(target))
+            return moment
+
+        new_id = partial(secrets.token_hex, 6)
+        now = Moment(at=at, random=self.random, new_id=new_id, send=send, go_to=go_to)
         return now
 
     # Asking

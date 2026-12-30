@@ -39,6 +39,7 @@ class Moment:
     random: Random
     new_id: Callable[[], str]
     send: Callable[..., None]  # send(house, "turn_done", turn=...) tells the modules that listen
+    go_to: Callable[[House, datetime], Moment]  # plays a sample house up to a later time (DEMO-4)
 
     @property
     def today(self) -> date:

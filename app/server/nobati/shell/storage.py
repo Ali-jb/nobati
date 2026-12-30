@@ -16,6 +16,7 @@ TRIES_KEPT = timedelta(hours=1)  # in real time, also when tests set the clock
 
 class Storage(Protocol):
     async def ready(self) -> bool: ...
+    async def close(self) -> None: ...
     async def find(self, key: str, value: str) -> Document | None: ...
     async def add(self, document: Document) -> None: ...
     async def save(self, document: Document) -> bool:
@@ -39,6 +40,9 @@ class Memory:
 
     async def ready(self) -> bool:
         return True
+
+    async def close(self) -> None:
+        pass
 
     async def find(self, key: str, value: str) -> Document | None:
         for document in self.houses.values():
@@ -90,6 +94,9 @@ class Mongo:
         database = self.client.get_default_database("nobati")
         self.houses, self.tries = database["houses"], database["tries"]
         self.has_indexes = False
+
+    async def close(self) -> None:
+        await self.client.close()
 
     async def ready(self) -> bool:
         try:

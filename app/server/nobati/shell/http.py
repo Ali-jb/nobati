@@ -40,6 +40,7 @@ def create_app(settings: Settings) -> FastAPI:
     async def life(_: FastAPI):
         await storage.ready()
         yield
+        await storage.close()
 
     app = FastAPI(title="Nobati", docs_url=None, redoc_url=None, openapi_url=None, lifespan=life)
 
