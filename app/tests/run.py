@@ -145,6 +145,7 @@ def code() -> str:
         "lint-imports": [bin_ / "lint-imports"],
         "selftest": [bin_ / "python", "-B", TESTS / "selftest.py"],
         "core": [bin_ / "python", "-B", TESTS / "core_selftest.py"],
+        "web": ["npm", "run", "--silent", "check", "--prefix", "web"],
     }
     env = {**os.environ, "PYTHONPATH": str(APP / "server"), "PYTHONDONTWRITEBYTECODE": "1"}
 
