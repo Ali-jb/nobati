@@ -11,6 +11,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from ..core import Refused
+from ..core.copy import copy
 from .contract import contract
 from .screens import serve_screens
 from .service import NotBuilt, Service
@@ -38,6 +39,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @asynccontextmanager
     async def life(_: FastAPI):
+        contract(), copy("ready")  # an image without the specs must not start
         await storage.ready()
         yield
         await storage.close()

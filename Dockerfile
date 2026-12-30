@@ -20,7 +20,7 @@ COPY app/pyproject.toml app/uv.lock ./
 RUN pip install --no-cache-dir --index-url "$PIP_INDEX" uv \
  && uv sync --frozen --no-dev --no-cache --default-index "$PIP_INDEX" \
  && pip uninstall -y uv
-COPY specs/api.yaml /srv/specs/
+COPY specs/api.yaml specs/copy.fa.yaml /srv/specs/
 COPY app/server ./server
 COPY --from=screens /build/app/web/dist ./web/dist
 USER 10001
