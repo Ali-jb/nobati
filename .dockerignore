@@ -1,0 +1,9 @@
+*
+!app
+!specs
+!docs/design
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pdf
