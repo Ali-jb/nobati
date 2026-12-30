@@ -16,6 +16,14 @@ Most sources were read as search summaries, so treat the numbers as directional.
 | Homes of two | The guess screen says the total is shared, and does not promise a private guess | With two people, each can work out the other's guess from the total |
 | Balance | Each person sees only their own | Avoids turning it into a ranking |
 | Revenue | 30 days with everything, then one payment per house; fair splitting stays free | A paywall at the start would block housemates from joining. [Hard paywalls do convert better](https://www.revenuecat.com/state-of-subscription-apps-2026/) (10.7% against 2.1%), so revisit this before launch. |
+| How we build | Specs first, tests as data, disposable code. The [specs](../specs/README.md) define all behaviour, and the code can be rebuilt from them | Founder's choice. Projects with separate tests per language saw them [drift apart](https://arxiv.org/abs/2608.04115). |
+| Test-first | A whole area's scenarios first, then its code | Founder's choice, done in batches, because one-by-one cycles used [3 to 8.5 times the tokens](https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html) in a small experiment |
+| Architecture | [Modular monolith](engineering/architecture.md) in one Docker image | Founder's suggestion. Easy to deploy, and one module can be rebuilt alone. |
+| Devices | Real phones join by link, and a sample house works on one device | Founder's choice |
+| Moving in or out | New split from the next week; removal needs everyone else | Founder's choice |
+| Models | Smaller models do most of the building; Opus only for [critical parts](engineering/plan.md#who-does-what) and the main session | Founder's choice, to lower token cost |
+| Hosting | [Hamravesh Darkube](engineering/deployment.md), as a Docker image, on a free `darkube.app` address | Founder's choice, instead of running it on their own computer. The free address comes with https, which a plain IP does not, and installing the app needs it. |
+| Merging | The agent moves finished work to main when all checks pass | Founder's choice |
 | Backend | Python with FastAPI | The founder knows Python and can review the important logic |
 | Database | MongoDB | The founder knows it, and a house fits one document. Revisit when real billing arrives. |
 | Front end | React with TypeScript, as an installable web app | Suits a polished, app-like experience, with [right-to-left and Persian calendar support](https://react-spectrum.adobe.com/react-aria/internationalization.html) |

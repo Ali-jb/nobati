@@ -2,41 +2,58 @@
 
 A Persian web app that helps people who live together agree on who does which chore. This version is a demo.
 
-**Status:** product spec, brand book and design system are agreed. The technical spec is not written yet. Do not write app code until the founder has approved it.
+**Status:** product, design and technical specs are written. Next is milestone 1 in `docs/engineering/plan.md`. Do not start building until the founder says so.
 
-## Read before you work
+## How we work
 
-| When you are | Read |
+Specs first, tests as data, disposable code. `specs/` defines all behaviour. `app/` can be deleted and rebuilt from it.
+
+1. Behaviour changes start in `specs/`: the rule, then its scenarios, then `./check specs`.
+2. New scenarios must fail before any code is written.
+3. Write code until they pass. Never change `specs/` to make code pass. If a scenario is wrong, stop, fix it in its own `spec` commit, and say so.
+4. If a rule leaves a question open, do not decide it in code. Answer it in the spec.
+
+## Read only what the task needs
+
+| Task | Read |
 |---|---|
-| Starting any task | `docs/product-spec.md`: what the app does. Its principles settle anything unclear. |
-| Building or changing a screen | `docs/design/design-system.md`, then look at the matching page in `docs/design/screens/` and at `docs/design/styles/components.png` |
-| Writing any text a user will see | `docs/design/brand-book.md`, sections "Voice" and "The cat" |
-| Building the chore split | `docs/product-spec.md`, sections 4 and 5, and `docs/research/split-simulation.js`, which tests those rules |
-| Questioning a past choice | `docs/decisions.md` |
+| Any behaviour | `specs/README.md`, `specs/rules/01-basics.md`, then the one rules file of that area |
+| API or view | `specs/api.yaml` |
+| Tests | `specs/scenarios/README.md`, `docs/engineering/testing.md` |
+| Code structure, stack | `docs/engineering/architecture.md` |
+| A screen | `specs/rules/10-screens.md`, its page in `docs/design/screens/`, `docs/design/design-system.md` |
+| Persian text | `specs/copy.fa.yaml`, and "Voice" and "The cat" in `docs/design/brand-book.md` |
+| Commits, branches | `CONTRIBUTING.md` |
+| Docker, settings | `docs/engineering/deployment.md` |
+| Why something is so | `docs/decisions.md`, `docs/product-spec.md` |
 
-If two documents disagree, the product spec wins on behaviour, the design system on looks and the brand book on words. Tell the founder about the conflict.
+If documents disagree, the specs win on behaviour, the design system on looks and the brand book on words. Tell the founder.
+
+## Checks
+
+`./check` prints one line on success. On failure it names the scenario and the rule: read that rule, not the whole project. Full output is in `.check/last.log`; search it, do not read it whole. Run one area while working, and `./check all` before main.
+
+## Who does the work
+
+Keep token cost low. Give ordinary building to `builder` (Sonnet) and long runs to `runner` (Haiku). Use Opus only for the main session, the critical parts listed in `docs/engineering/plan.md`, and one `critic` review of each. Do small jobs yourself when briefing a helper would cost more.
 
 ## Rules that are easy to break
 
-- Use the tokens in `docs/design/styles/tokens.css`. No raw colours, sizes or new fonts in components.
-- Start from the matching page in `docs/design/screens/`, or from an example in `docs/design/styles/components.html`. Their styles are in `docs/design/styles/components.css`. Build something new only if nothing there fits.
-- The pages in `docs/design/screens/` are drawings with example data, not app code.
-- One brick button per screen or panel.
-- No red for problems, no rankings, no scores per person, no counts of missed chores. A chore that is still open never shows a name to the house.
+- No Persian text in code: every text comes from `specs/copy.fa.yaml`.
+- Screens never work out who is next or what is allowed. The view tells them.
+- Modules use each other only through `api.py`.
+- Use the tokens in `docs/design/styles/tokens.css` and the styles in `docs/design/styles/components.css`. No raw colours or new fonts. Pages in `docs/design/screens/` are drawings, not app code.
+- One brick button per screen or panel. No red for problems.
+- No rankings, scores per person or counts of missed turns. An open turn never shows a name to the house.
 - Never link a chore to women or men, including in example data.
-- Persian, right to left, Persian digits, Jalali dates, weeks from Saturday. Spoken, friendly tone («تو», not «شما»).
-- Light theme only. Three tabs only. No weekly grid.
-- Payment, SMS and login codes are pretend. Load nothing from outside servers at runtime, including fonts and icons.
+- Nothing is loaded from other servers at runtime. Payment, SMS and login codes are pretend.
 
-## Before you call a screen finished
+## Git
 
-1. Look at it in a browser at 390 and 360 px wide, and compare it with its drawing in `docs/design/screens/`.
-2. Check its empty, loading, no-connection and error states.
-3. Use it with the keyboard only, and with text at 200%.
-4. Read every Persian sentence against the brand book's "We never say" column.
+Work on a branch, rebase on `main`, run `./check all`, then `git merge --ff-only`. You may move finished work to `main` yourself when every check passes. Never push or release unless asked. Registry and Darkube passwords or tokens never go into the project.
 
 ## Working with the founder
 
-- They know Scala and Python but not front-end, so explain front-end choices in plain words.
-- Keep every project document in `docs/`. When a decision changes, update `docs/decisions.md` and the document it affects.
-- After changing a design document, style or screen, run `python3 docs/design/build_pdf.py` to refresh the pictures and PDFs.
+- They know Scala and Python but not front-end. Make front-end choices yourself and explain them in plain words.
+- Keep every project document in `docs/` or `specs/`. When a decision changes, update `docs/decisions.md`.
+- After changing a design document, style or screen, run `python3 docs/design/build_pdf.py`.

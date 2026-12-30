@@ -2,12 +2,15 @@
 
 A Persian web app that helps people who live together agree on who does which chore, and then keeps that agreement for them. This version is a demo.
 
-**Status:** product and design are agreed. Next is the technical spec. There is no app code yet.
+**Status:** product, design and technical specs are written. There is no app code yet. See the [build plan](docs/engineering/plan.md).
 
 | Where | What |
 |---|---|
 | [requirements.md](requirements.md) | The original brief |
 | [docs/product-spec.md](docs/product-spec.md) | What the app does |
+| [specs/](specs/README.md) | Exact behaviour, API, Persian texts and test scenarios. The app can be rebuilt from this folder. |
+| [docs/engineering/](docs/engineering/architecture.md) | Architecture, [testing](docs/engineering/testing.md), [deployment](docs/engineering/deployment.md) and [plan](docs/engineering/plan.md) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Commit messages and branches |
 | [docs/decisions.md](docs/decisions.md) | What was decided, and why |
 | [docs/design/brand-book.md](docs/design/brand-book.md) | Personality, voice, logo and the cat ([PDF](docs/design/brand-book.pdf)) |
 | [docs/design/design-system.md](docs/design/design-system.md) | Colours, type, components and screens ([PDF](docs/design/design-system.pdf)) |
