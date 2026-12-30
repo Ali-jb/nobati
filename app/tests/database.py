@@ -59,7 +59,7 @@ def start() -> None:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]  # fixed, so it stays the same when a scenario stops and starts it
-    image = f"{_registry()}/mongo:8.0"
+    image = f"{_registry()}/mongo:6.0"  # the version that runs on Darkube
     ports = f"127.0.0.1:{port}:27017"
     files = "nofile=64000:64000"  # what MongoDB recommends
     docker("run", "-d", "--name", NAME, "-p", ports, "-e", MEMORY, "--ulimit", files, image, "--quiet")
