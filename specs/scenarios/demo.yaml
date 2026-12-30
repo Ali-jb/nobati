@@ -207,3 +207,15 @@ scenarios:
       - {as: sara, see: {demo.start: running}}
       - {now: "thu+2 10:00"}
       - {as: sara, do: renameMe, with: {name: سارا}, fails: not_member}
+
+  - id: DEMO-S12
+    title: The seven days are counted from the very last look
+    covers: [DEMO-9]
+    start: empty
+    steps:
+      - {now: "sun 10:00"}
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {now: "sun 10:59"}
+      - {as: sara, see: {demo.start: running}}
+      - {now: "sun+1 10:30"}
+      - {as: sara, see: {demo.start: running}}

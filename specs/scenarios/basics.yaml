@@ -255,3 +255,20 @@ scenarios:
       - {as: mina, do: proposeRemoval, with: {member: sara}, fails: not_found}
       - {as: mina, see: {house.members: {count: 1}, turns: [], chores: []}}
       - {as: mina, nowhere: [سارا, نیما, آرش, خونه‌ی سپیدار]}
+
+  - id: BASE-S20
+    title: Wrong input is told first, before a wrong code or a house that is not possible
+    covers: [BASE-7, BASE-8]
+    start: house
+    steps:
+      - {as: sara, do: createHouse, with: {house: خونه‌ی دیگه, name: " "}, fails: bad_input}
+      - {as: nima, do: joinHouse, with: {code: wrong-code, name: " "}, fails: bad_input}
+
+  - id: BASE-S21
+    title: Wrong input is told before what an arriving member may not do yet
+    covers: [BASE-7]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, do: editHouse, with: {house: " "}, fails: bad_input}
+      - {as: mina, do: editHouse, with: {house: خونه‌ی ما}, fails: not_possible}
