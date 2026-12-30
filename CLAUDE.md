@@ -2,7 +2,7 @@
 
 A Persian web app that helps people who live together agree on who does which chore. This version is a demo.
 
-**Status:** product, design and technical specs are written. Next is milestone 1 in `docs/engineering/plan.md`. Do not start building until the founder says so.
+**Status:** milestones 2 to 5 of `docs/engineering/plan.md` are built, and every scenario passes. Left: the first release on Darkube (rest of milestone 1) and milestone 6.
 
 ## How we work
 
