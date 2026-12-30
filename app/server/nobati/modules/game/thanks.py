@@ -11,7 +11,7 @@ from .recap import last_week, recap
 
 
 def _on_turn(turn: Turn) -> str:
-    return f"turn:{turn.id}"
+    return f"turn:{turn.id}:{turn.done_by}"  # after undoDone, someone else can do the same turn
 
 
 def _on_line(of: date, member: str) -> str:
@@ -60,7 +60,7 @@ def send(house: House, me: str, data: Data, now: Moment) -> None:
         raise Refused("bad_input")
     if turn_id is not None:
         turn = next((t for t in week.turns(house, now) if t.id == turn_id), None)
-        if turn is None:
+        if turn is None or turn.is_hidden_from(me, now.today):
             raise Refused("not_found")
         if turn.state == "done" and turn.done_by == me:
             raise Refused("bad_input")

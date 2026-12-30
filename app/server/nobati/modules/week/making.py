@@ -56,7 +56,12 @@ def make_turns(house: House, now: Moment, given: dict[str, str] | None) -> None:
         else:
             who = [owners[chore.id]] * len(days)
             counts[chore.id] = len(days)
-        part.turns += [_turn(chore, day, owner) for day, owner in zip(days, who, strict=True)]
+        # In a first week that begins on a later day, the chore's first days have no turn.
+        skipped = 0 if chore.type == "daily" else len(chore.days) - len(days)
+        part.turns += [
+            _turn(chore, day, skipped + i, owner)
+            for i, (day, owner) in enumerate(zip(days, who, strict=True))
+        ]
     part.people = people
     split.turns_made(house, now.week, counts)
     for swap in part.swaps:
@@ -64,7 +69,7 @@ def make_turns(house: House, now: Moment, given: dict[str, str] | None) -> None:
             exchange(house, swap, now, now.today)
 
 
-def _turn(chore: chores.Chore, day: date, owner: str) -> Turn:
+def _turn(chore: chores.Chore, day: date, place: int, owner: str) -> Turn:
     return Turn(
         id=f"{chore.id}@{day}",
         chore=chore.id,
@@ -73,6 +78,7 @@ def _turn(chore: chores.Chore, day: date, owner: str) -> Turn:
         type=chore.type,
         made_for=day,
         date=day,
+        place=place,
         owner=owner,
     )
 
@@ -110,7 +116,7 @@ def make_draft(house: House, now: Moment) -> None:
     active, shared = active_ids(house), _shared(chores.chores_ahead(house))
     people = [m.id for m in people_of.members(house)]
     remaining = [
-        (t.chore, t.owner)
+        (t.chore, t.type, t.owner)
         for t in house[WeekPart].turns
         if t.week == now.week and t.state != "done" and t.type in ("turn", "split") and t.owner in active
     ]
@@ -133,9 +139,11 @@ def agreement_ended(house: House, now: Moment) -> None:
 def day_started(house: House, now: Moment) -> None:
     """Closes the day before (WEEK-12, WEEK-16, WEEK-17)."""
     part, kept = house[WeekPart], []
+    # On the first day of a week, the chores that are about to be removed (CHORE-11) are not ahead any more.
+    going_on = {c.id for c in (chores.chores_ahead if now.today == now.week else chores.chores)(house)}
     for turn in part.turns:
         if turn.state in ("waiting", "offered") and turn.date < now.today:
-            if turn.owner is None:
+            if turn.owner is None or (turn.state == "offered" and turn.chore not in going_on):
                 continue
             if turn.state == "offered":
                 turn.date, turn.state, turn.moved = now.today, "waiting", True
@@ -174,7 +182,7 @@ def member_left(house: House, now: Moment, member: str, was: str) -> None:
 
 def _forget_swaps(house: House, which) -> None:
     part = house[WeekPart]
-    for swap in [s for s in part.swaps if which(s)]:
+    for swap in [s for s in reversed(part.swaps) if which(s)]:  # the newest goes back first
         part.swaps.remove(swap)
         turn = find(house, swap.turn)
         if turn and turn.owner == swap.first and turn.state in ("waiting", "offered"):
@@ -191,15 +199,17 @@ def chore_changed(house: House, now: Moment, before: chores.Chore | None, after:
         if turn.chore == after.id:
             turn.name, turn.icon = after.name, after.icon
     if before.type == after.type and len(before.days) == len(after.days):
-        _move_days(house, now, after.id, dict(zip(before.days, after.days, strict=True)))
+        new_days = {i: day for i, day in enumerate(after.days) if day != before.days[i]}
+        _move_days(house, now, after.id, new_days)
 
 
-def _move_days(house: House, now: Moment, chore: str, new_day: dict[str, str]) -> None:
+def _move_days(house: House, now: Moment, chore: str, new_days: dict[int, str]) -> None:
     """A turn that is still to come goes to its new day, unless that has passed (CHORE-8)."""
     for turn in house[WeekPart].turns:
-        if turn.chore != chore or turn.week != now.week or turn.moved or turn.date < now.today:
+        if turn.chore != chore or turn.week != now.week or turn.date < now.today:
             continue
-        day = DAYS[day_index(turn.date)]
-        goes_to = now.week + timedelta(days=DAYS.index(new_day.get(day, day)))
-        if turn.state in ("waiting", "offered") and goes_to != turn.date and goes_to >= now.today:
+        if turn.place not in new_days or turn.state not in ("waiting", "offered"):
+            continue
+        goes_to = now.week + timedelta(days=DAYS.index(new_days[turn.place]))
+        if goes_to != turn.date and goes_to >= now.today:
             turn.date, turn.state = goes_to, "waiting" if turn.owner else "offered"

@@ -40,7 +40,7 @@ def plan_week(
     table = _points(chores, people, ratings)
     chosen = given if given is not None else _split(part, week, chores, people, table)
     record = part.weeks.setdefault(week, Week())
-    record.people = list(people)
+    part.active, record.people = list(people), list(people)
     record.chores = [chore for chore, _ in chores]
     record.owners = {chore: chosen[chore] for chore, _ in chores}
     record.points = table
@@ -59,14 +59,13 @@ def draft(
     chores: Sequence[tuple[str, str]],
     people: Sequence[str],
     ratings: dict[str, dict[str, int]],
-    remaining: Iterable[tuple[str, str]],
+    remaining: Iterable[tuple[str, str, str]],
 ) -> dict[str, str]:
     part = house[SplitPart].model_copy(deep=True)  # nothing is remembered
     current = week - timedelta(weeks=1)
     if record := part.weeks.get(current):
-        for number, (chore, person) in enumerate(remaining):
+        for number, (chore, kind, person) in enumerate(remaining):
             turn = f"remaining {number}"
-            kind = dict(chores).get(chore, "daily")
             record.done[turn] = Done(person=person, chore=chore, type=kind)
             if kind == "turn":
                 _enter(part, chore, turn, person)
@@ -76,11 +75,14 @@ def draft(
 def balance(house: House, me: str, people: Sequence[str], week: date) -> dict[str, Any]:
     """SPLIT-12."""
     part = house[SplitPart]
-    finished = sum(w in part.weeks for w in _last_three(week))
+    records = [part.weeks[w] for w in _last_three(week) if w in part.weeks]
+    finished = len(records)
     totals = {person: _total(part, person, people, week) for person in people}
     equal = rounded(sum(totals.values()), len(totals)) if totals else 0
     mine = None
-    if finished and equal and me in totals and len(totals) != 2:
+    # With fewer than three, my own number would give away someone else's.
+    is_private = all(sum(person in record.people for person in people) >= 3 for record in records)
+    if finished and equal and me in totals and is_private:
         mine = rounded(totals[me] * 100, equal)
     uneven = finished >= 2 and bool(totals) and max(totals.values()) * 10 > min(totals.values()) * 13
     return {"house": "uneven" if uneven else "balanced", "mine": mine}
@@ -163,8 +165,18 @@ def _total(part: SplitPart, person: str, people: Sequence[str], week: date) -> i
 
 
 def _enter(part: SplitPart, chore: str, turn: str, person: str) -> None:
-    active = part.weeks[max(part.weeks)].people if part.weeks else []
-    part.rounds.setdefault(chore, Round()).steps.append(Step(turn=turn, person=person, people=active))
+    step = Step(turn=turn, person=person, people=list(part.active))
+    part.rounds.setdefault(chore, Round()).steps.append(step)
+
+
+def _member_left(house: House, now: Moment, *, member: str, was: str) -> None:
+    """The others may now all have had the chore, and then a new round begins (SPLIT-3)."""
+    part = house[SplitPart]
+    if member not in part.active:
+        return
+    part.active.remove(member)
+    for turns_round in part.rounds.values():
+        turns_round.steps.append(Step(turn=None, person=None, people=list(part.active)))
 
 
 def _turn_done(
@@ -187,4 +199,4 @@ def _turn_undone(
         turns_round.steps = [step for step in turns_round.steps if step.turn != turn]
 
 
-events = {"turn_done": _turn_done, "turn_undone": _turn_undone}
+events = {"turn_done": _turn_done, "turn_undone": _turn_undone, "member_left": _member_left}

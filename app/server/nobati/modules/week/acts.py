@@ -140,7 +140,7 @@ def can(turn: Turn, me: str, now: Moment) -> list[str]:
 def _on_turn(why: Why, effect: Effect) -> Callable[[House, str, Data, Moment], None]:
     def command(house: House, me: str, data: Data, now: Moment) -> None:
         turn = next((t for t in remembered(house, now) if t.id == data["turn"]), None)
-        if turn is None:
+        if turn is None or turn.is_hidden_from(me, now.today):
             raise Refused("not_found")
         reason = why(turn, me, now)
         if reason is None:

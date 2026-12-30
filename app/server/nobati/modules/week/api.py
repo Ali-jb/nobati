@@ -45,7 +45,8 @@ def seen(house: House, now: Moment) -> list[Turn]:
 
 
 def view(house: House, me: str, now: Moment) -> dict[str, Any]:
-    active, shown = making.active_ids(house), seen(house, now)
+    active = making.active_ids(house)
+    shown = [t for t in seen(house, now) if not t.is_hidden_from(me, now.today)]
     return {
         "turns": [_shown(t, me, now, me in active) for t in shown],
         "reminder": _reminder(shown, me, now),

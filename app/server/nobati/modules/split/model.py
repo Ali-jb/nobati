@@ -22,10 +22,10 @@ class Week(Record):
 
 
 class Step(Record):
-    """Someone entering a turn round (SPLIT-3)."""
+    """Someone entering a turn round, or leaving the house (SPLIT-3)."""
 
-    turn: str
-    person: str
+    turn: str | None  # None when someone left
+    person: str | None
     people: list[str]  # who was active then
 
 
@@ -36,7 +36,8 @@ class Round(Record):
     def members(self) -> set[str]:
         inside = set(self.closed)
         for step in self.steps:
-            inside.add(step.person)
+            if step.person is not None:
+                inside.add(step.person)
             if step.people and inside >= set(step.people):
                 inside = set()
         return inside
@@ -45,5 +46,6 @@ class Round(Record):
 class SplitPart(Part):
     key: ClassVar[str] = "split"
 
+    active: list[str] = []  # who is active now
     weeks: dict[date, Week] = {}
     rounds: dict[str, Round] = {}  # by chore, for turn chores

@@ -121,7 +121,7 @@ export function Main({ view, onOpen }: { view: View; onOpen: (part: Part) => voi
       <Names view={view} />
       {house.invite_code && <Invite code={house.invite_code} />}
       <div className="stack">
-        <OtherDevice />
+        {!view.demo && <OtherDevice />}
         <Button variant="soft" onPress={() => onOpen(plan.everything ? 'cards' : 'plan')}>
           {t('settings.cards')}
         </Button>

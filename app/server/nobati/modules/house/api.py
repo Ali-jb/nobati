@@ -203,6 +203,8 @@ def _new_invite(house: House, me: str, data: Data, now: Moment) -> Data:
 
 def _create_move_code(house: House, me: str, data: Data, now: Moment) -> Data:
     part = house[HousePart]
+    if part.sample:
+        raise Refused("not_possible")
     code = _code(now, MOVE_CODE_LENGTH)
     part.move_codes = [c for c in part.move_codes if c.member != me]
     part.move_codes.append(

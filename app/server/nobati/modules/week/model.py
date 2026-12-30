@@ -20,6 +20,7 @@ class Turn(Record):
     type: str
     made_for: date
     date: date  # the day it is due now
+    place: int = 0  # which of the chore's days it is for: 0 is the first (CHORE-8)
     owner: str | None  # None while it is free, after its owner left (HOUSE-18)
     state: State = "waiting"
     moved: bool = False  # it moved to the next day once (WEEK-12)
@@ -43,6 +44,12 @@ class Turn(Record):
             return False
         if self.card_at is not None:
             return now >= self.card_at + CARD_KEPT
+        return today >= self.opened + OPEN_KEPT
+
+    def is_hidden_from(self, person: str, today: date) -> bool:
+        """Only the owner knows that a card keeps an open turn for longer (WEEK-19, BASE-10)."""
+        if self.state != "open" or self.opened is None or self.owner == person:
+            return False
         return today >= self.opened + OPEN_KEPT
 
 

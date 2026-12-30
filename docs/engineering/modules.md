@@ -11,11 +11,11 @@ Order, for events, day and week starts, and views: `split`, `plan`, `house`, `ch
 | `owners(types, ratings, cannot, totals) -> list[int]` | The pure calculation (SPLIT-2, SPLIT-6), used by the test vectors |
 | `plan_week(house, week, chores, people, ratings, given=None) -> dict[chore, person]` | Splits a week and remembers its points, owners and people. `chores` is a list of `(id, type)`, only `turn` and `split`, in chore order. `ratings` is `{person: {chore: number}}`. With `given`, it uses those owners instead of calculating. |
 | `turns_made(house, week, counts)` | How many turns each chore has that week |
-| `draft(house, week, chores, people, ratings, remaining) -> dict[chore, person]` | The same for a later week, remembering nothing. `remaining` is a list of `(chore, person)`: unfinished turns of this week that count as done by them. |
+| `draft(house, week, chores, people, ratings, remaining) -> dict[chore, person]` | The same for a later week, remembering nothing. `remaining` is a list of `(chore, type, person)`: unfinished turns of this week that count as done by them, with the type the turn has now. |
 | `balance(house, me, people, week) -> dict` | `{"house": ..., "mine": ...}` of the view (SPLIT-12) |
 | `forget(house)` | Clears the history (HOUSE-22) |
 
-It hears `turn_done` and `turn_undone`.
+It hears `turn_done`, `turn_undone` and `member_left`.
 
 ## plan
 
