@@ -7,6 +7,10 @@
 .icon { display: contents }
 .close { flex: none }
 
+/* Whatever gets the focus stops above the bars at the bottom, not behind them */
+:root { scroll-padding-bottom: 96px }
+:root:has(.foot.above-tabs) { scroll-padding-bottom: 168px }
+
 .field .message { display: flex; gap: var(--space-2); align-items: center; font: var(--text-small) }
 .field .message svg { width: 16px; height: 16px }
 
