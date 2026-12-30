@@ -1,0 +1,49 @@
+"""A house as modules see it: one section ("part") per module, and the moment at which something happens."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from random import Random
+from typing import Any, cast
+
+from pydantic import BaseModel, ConfigDict
+
+from .time import house_day, week_start
+
+
+class Part(BaseModel):
+    """What one module remembers about a house. Only that module may change it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+@dataclass
+class House:
+    id: str
+    begun: date  # the last house day that has begun for this house (BASE-3)
+    parts: dict[type[Part], Part] = field(default_factory=dict)
+
+    def __getitem__[P: Part](self, kind: type[P]) -> P:
+        return cast(P, self.parts.setdefault(kind, kind()))
+
+
+@dataclass
+class Moment:
+    """Passed in, never fetched, so the same input always gives the same result."""
+
+    at: datetime
+    random: Random
+    new_id: Callable[[], str]
+    send: Callable[..., None]  # send(house, "turn_done", turn=...) tells the modules that listen
+
+    @property
+    def today(self) -> date:
+        return house_day(self.at)
+
+    @property
+    def week(self) -> date:
+        return week_start(self.today)
+
+
+type Data = dict[str, Any]
+type Command = Callable[[House, str, Data, Moment], Data | None]  # may change the house; returns extra fields
