@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Checks a commit against CONTRIBUTING.md."""
+import re, subprocess, sys
+
+TYPES = "spec test feat fix refactor design docs build".split()
+AREAS = "basics house chores setup split week game plan demo screens quality".split()
+
+lines = [l for l in open(sys.argv[1], encoding="utf-8").read().splitlines() if not l.startswith("#")]
+first = lines[0] if lines else ""
+if first.startswith(("fixup! ", "squash! ")):
+    sys.exit()
+
+errors = []
+m = re.fullmatch(r"(\w+)(?:\((\w+)\))?: (.+)", first)
+if not m or m[1] not in TYPES:
+    errors.append(f"first line must be 'type(area): what this does', with a type from: {', '.join(TYPES)}")
+else:
+    kind, area, text = m.groups()
+    if area and area not in AREAS:
+        errors.append(f"unknown area '{area}', use one of: {', '.join(AREAS)}")
+    if text[0].isupper() or text.endswith("."):
+        errors.append("start the description with a small letter and leave out the full stop")
+    if kind in ("spec", "feat", "fix") and not re.search(r"^Rules: .*[A-Z]+-\d+", "\n".join(lines), re.M):
+        errors.append("add a line such as 'Rules: WEEK-8, WEEK-9'")
+    files = subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True, text=True).stdout.split("\n")
+    if kind != "spec" and any(f.startswith("specs/") for f in files):
+        errors.append(f"a '{kind}' commit cannot change specs/. Commit the spec change by itself, as 'spec'.")
+    if kind == "spec" and (bad := [f for f in files if f and not f.startswith(("specs/", "docs/"))]):
+        errors.append(f"a 'spec' commit can only change specs/ and docs/, not {bad[0]}")
+if len(first) > 72:
+    errors.append(f"first line has {len(first)} characters, the limit is 72")
+if len(lines) > 1 and lines[1].strip():
+    errors.append("leave the second line empty")
+if errors:
+    print("Commit refused (see CONTRIBUTING.md):\n- " + "\n- ".join(errors))
+    sys.exit(1)
