@@ -86,7 +86,7 @@ Each picture is a real page in `screens/`, built only from `styles/components.cs
 
 | Screen | What matters | Other states |
 |---|---|---|
-| **Guess** `1-guess.html` (F5) | The house lights up as the slider moves, in steps of 5. The privacy line stays under the title. In a house of two it reads «جمع حدس‌هاتون رو با هم می‌بینین», because each person can work out the other's guess. | After sending: «حدست ثبت شد. بقیه که حدس بزنن، جمعش رو نشون می‌دم.» with the sleeping cat |
+| **Guess** `1-guess.html` (F5) | The house lights up as the slider moves, in steps of 5. The privacy line stays under the title. In a house of two it reads «جمع حدس‌هاتون رو با هم می‌بینین», because each person can work out the other's guess. | After sending, it goes straight on to rating, so nobody waits twice. The total appears as soon as everyone has guessed. |
 | **Total** `2-total.html` (F5) | One lit house for each 100%. Shows the total only, never who guessed what. | 100% or less: «انگار یه‌کم کار هست که هنوز کسی ندیده. با هم پیداش می‌کنیم.» |
 | **Rate** `3-rate.html` (F6) | One chore at a time. Nothing is selected at first, and the button waits for an answer. Tapping an icon goes back to that chore. | Last chore: the button says «تموم شد». Then the sleeping cat waits: «بقیه که تموم کنن، پیشنهادم رو نشون می‌دم.» |
 | **Agree** `4-agree.html` (F7 to F9) | Only chores the app splits have names. Shows who has accepted, never who has not. «عوض کنیم» opens a panel for swapping two chores. | After a swap, earlier acceptances clear: «تقسیم عوض شد. یه نگاه دیگه بندازین.» |

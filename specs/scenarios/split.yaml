@@ -1,0 +1,440 @@
+# What happens around the split: the rules of rules/05-split.md, seen through the API.
+# The calculation alone is tested by split-vectors.yaml.
+#
+# The numbers come from docs/research/split-simulation.js. Points with the sample ratings:
+#            toilet  vacuuming  trash  groceries  kitchen  dusting
+#   sara       2632       1053   1579       2105     2105      526
+#   nima       2353       2353    588       1765     1176     1765
+#   arash      1818       1364    909       2273     1364     2273
+#
+# balance.mine is read as: my credit of the last three finished weeks, as a percentage of
+# the average of the active members, rounded.
+area: split
+scenarios:
+  # The weekly split
+  - id: SPLIT-S01
+    title: On Saturday the app gives out the week again, and nobody gets the toilet twice in a round
+    covers: [SPLIT-1, SPLIT-3, SPLIT-5, SPLIT-6]
+    start: trio_week2
+    steps:
+      - as: sara
+        see:
+          turns.toilet@thu+1.owner: nima
+          turns.vacuuming@fri+1.owner: sara
+          turns.trash@sat+1.owner: arash
+          turns.trash@mon+1.owner: arash
+          turns.trash@wed+1.owner: arash
+          turns.groceries@tue+1.owner: sara
+          turns.kitchen@wed+1.owner: arash
+          turns.dusting@fri+1.owner: sara
+
+  - id: SPLIT-S02
+    title: In the third week, the toilet goes to the last person and nobody keeps a chore for a third time
+    covers: [SPLIT-1, SPLIT-3, SPLIT-4]
+    start: trio
+    steps:
+      - {play: "fri+1"}
+      - {now: "sat+2 10:00"}
+      - as: sara
+        see:
+          turns.toilet@thu+2.owner: sara
+          turns.vacuuming@fri+2.owner: arash
+          turns.trash@sat+2.owner: nima
+          turns.groceries@tue+2.owner: nima
+          turns.kitchen@wed+2.owner: nima
+          turns.dusting@fri+2.owner: arash
+
+  - id: SPLIT-S03
+    title: In the fifth week, the first week no longer counts
+    covers: [SPLIT-5]
+    start: trio
+    steps:
+      - {play: "fri+3"}
+      - {now: "sat+4 10:00"}
+      # If week 1 still counted: arash, sara, arash, sara, nima, nima.
+      - as: sara
+        see:
+          turns.toilet@thu+4.owner: nima
+          turns.vacuuming@fri+4.owner: sara
+          turns.trash@sat+4.owner: arash
+          turns.groceries@tue+4.owner: arash
+          turns.kitchen@wed+4.owner: nima
+          turns.dusting@fri+4.owner: sara
+
+  - id: SPLIT-S04
+    title: The draft for someone moving in covers them too, and counts this week as done
+    covers: [SPLIT-1, HOUSE-13]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      # Arash has the toilet on Thursday, so he is in the round already.
+      - as: sara
+        see:
+          draft.starts: "2027-01-02"
+          draft.owners.toilet: mina
+          draft.owners.vacuuming: arash
+          draft.owners.trash: nima
+          draft.owners.groceries: sara
+          draft.owners.kitchen: nima
+          draft.owners.dusting: sara
+          draft.owners.dishes: absent
+
+
+  # The turn rule
+  - id: SPLIT-S05
+    title: Ignoring the toilet does not count as having had it
+    covers: [SPLIT-3]
+    start: pair
+    steps:
+      - {now: "fri 10:00"}
+      - {as: nima, do: markDone, with: {turn: vacuuming@fri}}
+      - {now: "sat+1 10:00"}
+      - {as: nima, see: {turns.toilet@thu+1.owner: sara, turns.vacuuming@fri+1.owner: nima}}
+
+  - id: SPLIT-S06
+    title: A toilet turn done late, in the next week, counts as having had it from the split after that
+    covers: [SPLIT-3, SPLIT-1]
+    start: pair
+    steps:
+      - {now: "fri 10:00"}
+      - {as: nima, do: markDone, with: {turn: vacuuming@fri}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, do: markDone, with: {turn: toilet@thu}}
+      - {as: sara, see: {turns.toilet@thu+1.owner: sara}}
+      - {now: "fri+1 10:00"}
+      - {as: nima, do: markDone, with: {turn: vacuuming@fri+1}}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {turns.toilet@thu+2.owner: nima, turns.vacuuming@fri+2.owner: sara}}
+
+  - id: SPLIT-S07
+    title: Whoever takes over the toilet has had it, not the person who gave it away
+    covers: [SPLIT-3, WEEK-11]
+    start: pair
+    steps:
+      - {now: "thu 10:00"}
+      - {as: sara, do: cantToday, with: {turn: toilet@thu}}
+      - {as: nima, do: takeTurn, with: {turn: toilet@thu}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.toilet@thu+1.owner: sara}}
+      # After week 2 both have had it, so a new round begins and Sara can get it again.
+      - {play: "fri+1"}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {turns.toilet@thu+2.owner: sara, turns.vacuuming@fri+2.owner: nima}}
+
+  - id: SPLIT-S08
+    title: Taking back the toilet turn that closed the round opens that round again
+    covers: [SPLIT-3, WEEK-7]
+    start: pair
+    steps:
+      - {play: "thu+1"}
+      # It is Friday 03:59, still the house day in which Nima marked it.
+      - {as: nima, do: undoDone, with: {turn: toilet@thu+1}}
+      - {now: "fri+1 10:00"}
+      - {play: "fri+1"}
+      - {now: "sat+2 10:00"}
+      # In a new round, Sara would get the toilet.
+      - {as: sara, see: {turns.toilet@thu+2.owner: nima, turns.vacuuming@fri+2.owner: nima}}
+
+  - id: SPLIT-S09
+    title: When the only person who has not had the toilet leaves, a new round begins
+    covers: [SPLIT-3]
+    start: trio
+    steps:
+      - {play: "fri+1"}
+      - {as: sara, do: leaveHouse}
+      - {now: "sat+2 10:00"}
+      - as: nima
+        see:
+          turns.toilet@thu+2.owner: arash
+          turns.vacuuming@fri+2.owner: arash
+          turns.trash@sat+2.owner: nima
+          turns.groceries@tue+2.owner: nima
+          turns.kitchen@wed+2.owner: arash
+          turns.dusting@fri+2.owner: nima
+
+  # The two-week rule
+  - id: SPLIT-S10
+    title: Two weeks of being given a chore are enough, even when nobody did anything
+    covers: [SPLIT-4, SPLIT-3]
+    start: pair
+    steps:
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.vacuuming@fri+1.owner: nima}}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {turns.vacuuming@fri+2.owner: sara, turns.toilet@thu+2.owner: nima}}
+      - {now: "sat+3 10:00"}
+      - {as: sara, see: {turns.vacuuming@fri+3.owner: nima, turns.toilet@thu+3.owner: sara}}
+
+  - id: SPLIT-S11
+    title: Someone who vacuumed twice as a helper was not given it, so they can get it in the third week
+    covers: [SPLIT-4]
+    start: pair
+    steps:
+      - {now: "fri 10:00"}
+      - {as: nima, do: cantToday, with: {turn: vacuuming@fri}}
+      - {as: sara, do: takeTurn, with: {turn: vacuuming@fri}}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {now: "fri+1 10:00"}
+      - {as: nima, do: cantToday, with: {turn: vacuuming@fri+1}}
+      - {as: sara, do: takeTurn, with: {turn: vacuuming@fri+1}}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri+1}}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {turns.vacuuming@fri+2.owner: sara, turns.toilet@thu+2.owner: nima}}
+
+  # Credit
+  - id: SPLIT-S12
+    title: Late work counts for the week the turn was made for, and dishes count for nothing
+    covers: [SPLIT-7]
+    start: trio
+    steps:
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {now: "fri 10:00"}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: sara, do: markDone, with: {turn: dusting@fri}}
+      - {now: "sat+1 10:00"}
+      # Only Sara did something: 1579 against an average of 526.
+      - {as: sara, see: {balance.mine: 300}}
+      - {as: arash, see: {balance.mine: 0}}
+      - {as: arash, do: markDone, with: {turn: toilet@thu}}
+      # 1818 against 1132.
+      - {as: arash, see: {balance.mine: 161}}
+
+  - id: SPLIT-S13
+    title: A turn moved from Friday to Saturday counts for the week before
+    covers: [SPLIT-7, WEEK-12]
+    start: trio
+    steps:
+      - {play: "thu"}
+      - {now: "fri 12:00"}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: sara, do: cantToday, with: {turn: dusting@fri}}
+      - {now: "sat+1 10:00"}
+      # 1053 against 2240, then 1579 against 2416.
+      - {as: sara, see: {balance.mine: 47}}
+      - {as: sara, do: markDone, with: {turn: dusting@fri}}
+      - {as: sara, see: {balance.mine: 65}}
+
+  - id: SPLIT-S14
+    title: Two of three trash turns give two thirds of the credit
+    covers: [SPLIT-7]
+    start: trio
+    steps:
+      - {play: "sun"}
+      - {now: "tue 10:00"}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      # 2424 against an average of 2315. All three turns would make it 113, none 86.
+      - {as: arash, see: {balance.mine: 105}}
+
+  - id: SPLIT-S15
+    title: In a first week that starts on Monday, two trash turns are all there are
+    covers: [SPLIT-7, WEEK-1]
+    start: trio_draft
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {play: "fri+1"}
+      - {now: "sat+2 10:00"}
+      # 5000 against an average of 5186. Counted as two of three turns, it would be 102.
+      - {as: arash, see: {balance.mine: 96}}
+
+  - id: SPLIT-S16
+    title: A chore whose day had passed when the house started gives nobody credit or a place in the round
+    covers: [SPLIT-7, SPLIT-3]
+    start: trio_draft
+    steps:
+      - {now: "fri 10:00"}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - as: sara
+        see:
+          turns.toilet@thu+1.owner: arash
+          turns.vacuuming@fri+1.owner: sara
+          turns.trash@sat+1.owner: arash
+          turns.groceries@tue+1.owner: nima
+          turns.kitchen@wed+1.owner: nima
+          turns.dusting@fri+1.owner: sara
+
+  - id: SPLIT-S17
+    title: A new rating does not change the credit of the week that is already running
+    covers: [SPLIT-7, SETUP-6]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, rates: {toilet: 1, vacuuming: 5}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      # 1579 against 2315. With the new points it would be 115.
+      - {as: sara, see: {balance.mine: 68}}
+
+  - id: SPLIT-S18
+    title: A helper gets the credit by their own points
+    covers: [WEEK-11, SPLIT-2, SPLIT-7]
+    start: trio
+    steps:
+      - {play: "mon"}
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      # By Nima's points it would be 138.
+      - {as: sara, see: {balance.mine: 146}}
+
+  - id: SPLIT-S19
+    title: Ironing for everyone gives the credit of one average chore
+    covers: [SPLIT-8]
+    start: trio
+    steps:
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      # 1579 and 10000 / 6. Without ironing it would be 65.
+      - {as: sara, see: {balance.mine: 109}}
+
+  - id: SPLIT-S20
+    title: In a house without chores to split, ironing for everyone gives no credit
+    covers: [SPLIT-8, SPLIT-12]
+    start: house
+    steps:
+      - {as: sara, do: addChore, with: {name: ظرف‌ها, icon: dishes, type: daily, days: [sat, sun, mon, tue, wed, thu, fri]}}
+      - {as: sara, do: addChore, with: {name: اتو, icon: ironing, type: own}, call: ironing}
+      - {as: sara, do: finishChores}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, do: everyoneIsHere}
+      - {as: sara, do: guess, with: {percent: 60}}
+      - {as: nima, do: guess, with: {percent: 60}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {now: "sat+2 10:00"}
+      - {as: nima, see: {house.living: true, balance.house: balanced}}
+
+  - id: SPLIT-S21
+    title: A new member starts level with the others, with nothing to catch up
+    covers: [SPLIT-9]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: mina, do: acceptSplit}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: mina, see: {me.status: active, balance.mine: 100}}
+      - {as: sara, see: {balance.mine: 65}}
+
+  - id: SPLIT-S22
+    title: Someone who did nothing gets more next week, and nobody is told why
+    covers: [SPLIT-10]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: markDone, with: {turn: groceries@tue}}
+      - {now: "wed 10:00"}
+      - {as: nima, do: markDone, with: {turn: kitchen@wed}}
+      - {now: "fri 10:00"}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: sara, do: markDone, with: {turn: dusting@fri}}
+      - {now: "sat+1 10:00"}
+      - as: sara
+        see:
+          turns.toilet@thu+1.owner: arash
+          turns.vacuuming@fri+1.owner: arash
+          turns.trash@sat+1.owner: arash
+          turns.groceries@tue+1.owner: sara
+          turns.kitchen@wed+1.owner: nima
+          turns.dusting@fri+1.owner: sara
+      - {as: sara, nowhere: [missed, credit, points]}
+
+  - id: SPLIT-S23
+    title: A make-up card gives no credit and does not count as having had the toilet
+    covers: [SPLIT-10, SPLIT-3, WEEK-20]
+    start: trio
+    steps:
+      - {now: "fri 10:00"}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: arash, do: drawCard, with: {turn: toilet@thu}}
+      - {as: arash, do: finishCard, with: {turn: toilet@thu}}
+      - {now: "sat+1 10:00"}
+      # If the card counted as a turn of the round, Nima would get the toilet.
+      - {as: arash, see: {balance.mine: 0, turns.toilet@thu+1.owner: arash}}
+
+
+  # Balance
+  - id: SPLIT-S24
+    title: Each member sees only their own running total, from the first finished week on
+    covers: [SPLIT-12, SPLIT-5]
+    start: trio
+    steps:
+      - {as: sara, see: {balance.mine: null, balance.house: balanced}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {balance.mine: 65}}
+      - {as: arash, see: {balance.mine: 113}}
+      - {as: nima, see: {balance.mine: 122}}
+      - {as: nima, nowhere: [65, 113]}
+
+  - id: SPLIT-S25
+    title: One uneven week is too early to say so, two are not
+    covers: [SPLIT-12]
+    start: pair
+    steps:
+      - {now: "fri 10:00"}
+      - {as: nima, do: markDone, with: {turn: vacuuming@fri}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {balance.house: balanced}}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {balance.house: uneven}}
+      # In a house of two, my number would give away the other one.
+      - {as: nima, see: {balance.house: uneven, balance.mine: null}}
+
+  - id: SPLIT-S26
+    title: A highest total just under 1.3 times the lowest is balanced
+    covers: [SPLIT-12]
+    start: trio
+    steps:
+      - {play: "fri+4"}
+      - {now: "sat+5 10:00"}
+      # 9547 against 7369 is 1.296.
+      - {as: sara, see: {balance.house: balanced, balance.mine: 84}}
+
+  - id: SPLIT-S27
+    title: A highest total just over 1.3 times the lowest is uneven
+    covers: [SPLIT-12]
+    start: trio
+    steps:
+      - {play: "tue"}
+      - {now: "fri 10:00"}
+      - {play: "fri+1"}
+      - {now: "sat+2 10:00"}
+      # Wednesday and Thursday of week 1 were ignored: 4118 against 3158 is 1.304.
+      - {as: sara, see: {balance.house: uneven, balance.mine: 86}}
+
+  - id: SPLIT-S28
+    title: The accepted draft decides the week in which the new member starts
+    covers: [SPLIT-1, HOUSE-14]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      # The calculation gives Mina the toilet and Nima the kitchen.
+      - {as: sara, do: swapDraft, with: {a: toilet, b: kitchen}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: mina, do: acceptSplit}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {draft: null, turns.toilet@thu+1.owner: nima, turns.kitchen@wed+1.owner: mina, turns.vacuuming@fri+1.owner: arash}}

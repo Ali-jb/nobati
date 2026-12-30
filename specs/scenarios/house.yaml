@@ -1,0 +1,378 @@
+# House and people: rules/02-house.md
+#
+# Owners used here were calculated with docs/research/split-simulation.js:
+#   Mina (all ratings 3) moves in with the trio, nothing done yet: she gets groceries, Nima gets trash
+#   Sara and Nima without Arash, no credit: toilet, trash, kitchen nima · vacuuming, groceries, dusting sara
+area: house
+scenarios:
+
+  # Starting a house
+
+  - id: HOUSE-S01
+    title: A new house is in setup, with one member, no chores and a cat
+    covers: [HOUSE-1]
+    start: empty
+    steps:
+      - {as: sara, do: createHouse, with: {house: خونه‌ی سپیدار, name: سارا}}
+      - {as: sara, see: {house.name: خونه‌ی سپیدار, house.cat: کوکو, house.living: false, house.members: {count: 1}, me.name: سارا, me.status: active, chores: {count: 0}, step: chores}}
+
+  - id: HOUSE-S02
+    title: The cat keeps the name it is given, and a blank name becomes the usual one
+    covers: [HOUSE-1]
+    start: empty
+    steps:
+      - {as: sara, do: createHouse, with: {house: خونه‌ی سپیدار, cat: پشمک, name: سارا}}
+      - {as: sara, see: {house.cat: پشمک}}
+      - {as: nima, do: createHouse, with: {house: خونه‌ی نیما, cat: "  ", name: نیما}}
+      - {as: nima, see: {house.cat: کوکو}}
+
+  - id: HOUSE-S03
+    title: A device is remembered after joining, and an unknown device can do nothing
+    covers: [HOUSE-2]
+    start: trio_joined
+    steps:
+      - {as: nima, see: {me.id: nima, me.name: نیما}}
+      - {as: mina, do: editHouse, with: {house: خونه‌ی مینا}, fails: not_member}
+      - {as: sara, see: {house.name: خونه‌ی سپیدار}}
+
+  - id: HOUSE-S04
+    title: Colours follow the list, and a free colour is used again
+    covers: [HOUSE-3]
+    start: trio_joined
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: sara, see: {house.members.sara.colour: teal, house.members.nima.colour: night, house.members.arash.colour: peach, house.members.mina.colour: glow}}
+      - {as: nima, do: leaveHouse}
+      - {as: omid, do: joinHouse, with: {code: house.invite_code, name: امید}}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, see: {house.members.omid.colour: night, house.members.nima.colour: leaf}}
+
+  - id: HOUSE-S05
+    title: Two members cannot have the same name
+    covers: [HOUSE-4, HOUSE-10]
+    start: trio_joined
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: " سارا "}, fails: name_taken}
+      - {as: nima, do: renameMe, with: {name: سارا}, fails: name_taken}
+      - {as: sara, see: {house.members: {count: 3}, house.members.nima.name: نیما}}
+
+  - id: HOUSE-S06
+    title: A sixth person can look at a full house, but not join it
+    covers: [HOUSE-5, HOUSE-6]
+    start: trio_joined
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: omid, do: joinHouse, with: {code: house.invite_code, name: امید}}
+      - {as: reza, do: previewInvite, with: {code: house.invite_code}, gives: {house: خونه‌ی سپیدار, cat: کوکو, people: 5, full: true}}
+      - {as: reza, do: joinHouse, with: {code: house.invite_code, name: رضا}, fails: house_full}
+      - {as: sara, see: {house.members: {count: 5}}}
+
+  - id: HOUSE-S07
+    title: An arriving member counts towards the five
+    covers: [HOUSE-5]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: mina, do: acceptSplit}
+      - {now: "sat+1 10:00"}
+      - {as: omid, do: joinHouse, with: {code: house.invite_code, name: امید}}
+      - {as: reza, do: joinHouse, with: {code: house.invite_code, name: رضا}, fails: house_full}
+
+  # Inviting
+
+  - id: HOUSE-S08
+    title: The code shows a preview and lets people in, a wrong code does neither
+    covers: [HOUSE-6, HOUSE-7]
+    start: house
+    steps:
+      - {as: nima, do: previewInvite, with: {code: wrong-code}, fails: bad_link}
+      - {as: nima, do: joinHouse, with: {code: wrong-code, name: نیما}, fails: bad_link}
+      - {as: nima, do: previewInvite, with: {code: house.invite_code}, gives: {house: خونه‌ی سپیدار, cat: کوکو, people: 1, full: false}}
+      - {as: sara, see: {house.members: {count: 1}}}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, see: {house.members: {count: 2}, house.members.nima.name: نیما, house.members.nima.status: active}}
+
+  - id: HOUSE-S09
+    title: A new invite code stops the old one at once
+    covers: [HOUSE-7, HOUSE-8]
+    start: house
+    steps:
+      - {as: sara, do: newInvite, call: old_code}
+      - {as: sara, do: newInvite, call: new_code}
+      - {as: nima, do: previewInvite, with: {code: old_code}, fails: bad_link}
+      - {as: nima, do: joinHouse, with: {code: old_code, name: نیما}, fails: bad_link}
+      - {as: nima, do: joinHouse, with: {code: new_code, name: نیما}}
+      - {as: sara, see: {house.members: {count: 2}}}
+
+  - id: HOUSE-S10
+    title: Any member can say everyone is here, from two people on, until someone new joins
+    covers: [HOUSE-9]
+    start: chores
+    steps:
+      - {as: sara, do: everyoneIsHere, fails: need_two}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: nima, do: everyoneIsHere}
+      - {as: sara, see: {house.everyone_is_here: true}}
+      - {as: arash, do: joinHouse, with: {code: house.invite_code, name: آرش}}
+      - {as: sara, see: {house.everyone_is_here: false}}
+
+  # Editing
+
+  - id: HOUSE-S11
+    title: Names change at once, without asking anyone
+    covers: [HOUSE-10]
+    start: trio
+    steps:
+      - {as: nima, do: editHouse, with: {house: خونه‌ی ما}}
+      - {as: arash, do: editHouse, with: {cat: ملوس}}
+      - {as: arash, do: renameMe, with: {name: آرش کوچیکه}}
+      - {as: sara, see: {house.name: خونه‌ی ما, house.cat: ملوس, house.members.arash.name: آرش کوچیکه, changes: {count: 0}}}
+
+  - id: HOUSE-S12
+    title: A move code opens the house once on another device, and both stay connected
+    covers: [HOUSE-11]
+    start: trio
+    steps:
+      - {as: sara, do: createMoveCode, call: move_code, gives: {code: {length: 8}}}
+      - {as: mina, do: useMoveCode, with: {code: move_code}}
+      - {as: omid, do: useMoveCode, with: {code: move_code}, fails: bad_link}
+      - {as: mina, do: renameMe, with: {name: سارا جون}}
+      - {as: mina, see: {me.id: sara, house.members: {count: 3}}}
+      - {as: sara, see: {me.name: سارا جون}}
+
+  - id: HOUSE-S13
+    title: A move code ends after 10 minutes, or when a new one is made
+    covers: [HOUSE-11]
+    start: trio
+    steps:
+      - {as: sara, do: createMoveCode, call: first}
+      - {as: sara, do: createMoveCode, call: second}
+      - {as: mina, do: useMoveCode, with: {code: first}, fails: bad_link}
+      - {now: "sat 10:09"}
+      - {as: mina, do: useMoveCode, with: {code: second}}
+      - {as: mina, see: {me.id: sara}}
+      - {as: sara, do: createMoveCode, call: third}
+      - {now: "sat 10:20"}
+      - {as: omid, do: useMoveCode, with: {code: third}, fails: bad_link}
+
+  # Moving in
+
+  - id: HOUSE-S14
+    title: Someone who joins a living house is arriving and cannot act on turns
+    covers: [HOUSE-12]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: sara, see: {house.living: true, house.members.mina.status: arriving}}
+      - {as: sara, do: cantToday, with: {turn: dishes@sat}}
+      - {as: mina, do: takeTurn, with: {turn: dishes@sat}, fails: not_possible}
+      - {as: nima, do: takeTurn, with: {turn: dishes@sat}}
+      - {as: sara, see: {turns.dishes@sat.owner: nima}}
+
+  - id: HOUSE-S15
+    title: The move-in draft appears when the arriving member has rated, and includes them
+    covers: [HOUSE-13]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3}}
+      - {as: sara, see: {draft: null}}
+      - {as: mina, rates: {dusting: 3}}
+      - {as: sara, see: {draft.starts: "2027-01-02", draft.owners.toilet: mina, draft.accepted: []}}
+
+  - id: HOUSE-S16
+    title: After everyone has accepted, the arriving member becomes active when the next week starts
+    covers: [HOUSE-14]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: mina, do: acceptSplit}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {now: "sat+1 03:59"}
+      - {as: mina, see: {me.status: arriving}}
+      - {now: "sat+1 04:00"}
+      - {as: mina, see: {me.status: active, step: home, turns.groceries@tue+1.owner: mina, turns.dishes@mon+1.owner: mina}}
+
+  - id: HOUSE-S17
+    title: The arriving member can swap in the draft too
+    covers: [HOUSE-14, SETUP-11]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: sara, do: acceptSplit}
+      - {as: mina, do: swapDraft, with: {a: toilet, b: kitchen}}
+      - {as: sara, see: {draft.owners.toilet: nima, draft.owners.kitchen: mina, draft.accepted: [], draft.changed: true}}
+
+  - id: HOUSE-S18
+    title: If one acceptance is missing when the week starts, the move-in waits another week
+    covers: [HOUSE-15]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: mina, do: acceptSplit}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {draft.starts: "2027-01-09", draft.accepted: [], house.members.mina.status: arriving, turns.dishes@mon+1.owner: sara}}
+
+  - id: HOUSE-S19
+    title: Only one person can be arriving at a time
+    covers: [HOUSE-16]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: omid, do: joinHouse, with: {code: house.invite_code, name: امید}, fails: busy}
+      - {as: mina, do: leaveHouse}
+      - {as: omid, do: joinHouse, with: {code: house.invite_code, name: امید}}
+      - {as: sara, see: {house.members: {count: 4}, house.members.omid.status: arriving}}
+
+  # Moving out
+
+  - id: HOUSE-S20
+    title: Leaving works at once, and finished turns stay under the person's name
+    covers: [HOUSE-17]
+    start: trio
+    steps:
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {as: sara, do: leaveHouse}
+      - {as: sara, do: editHouse, with: {cat: ملوس}, fails: not_member}
+      - {as: nima, see: {house.members: {count: 2}, turns.dishes@sat.state: done, turns.dishes@sat.done_by: sara}}
+
+  - id: HOUSE-S21
+    title: Someone who leaves and comes back starts without their old ratings
+    covers: [HOUSE-17]
+    start: trio
+    steps:
+      - {as: nima, do: leaveHouse}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: nima, see: {me.status: arriving, chores.toilet.my_rating: null, step: rate}}
+
+  - id: HOUSE-S22
+    title: The unfinished turns of someone who leaves become free, and their older ones disappear
+    covers: [HOUSE-18]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, see: {turns.trash@sat.state: open}}
+      - {as: arash, do: leaveHouse}
+      - {as: sara, see: {turns.dishes@mon.state: offered, turns.dishes@mon.owner: null, turns.toilet@thu.state: offered, turns.toilet@thu.owner: null, turns.trash@sat: absent}}
+
+  - id: HOUSE-S23
+    title: A free turn belongs to whoever takes it, and disappears when its day ends
+    covers: [HOUSE-18]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: arash, do: leaveHouse}
+      - {as: nima, do: takeTurn, with: {turn: toilet@thu}}
+      - {now: "tue 04:00"}
+      - {as: sara, see: {turns.dishes@mon: absent, turns.toilet@thu.owner: nima, turns.toilet@thu.state: planned}}
+
+  - id: HOUSE-S24
+    title: The next week is split among those who remain, without asking them
+    covers: [HOUSE-19]
+    start: trio
+    steps:
+      - {as: arash, do: leaveHouse}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {step: home, draft: null, turns.trash@sat+1.owner: nima, turns.groceries@tue+1.owner: sara, turns.dishes@sun+1.owner: sara}}
+
+  - id: HOUSE-S25
+    title: Removing someone needs a yes from everyone but them, and then happens at once
+    covers: [HOUSE-20]
+    start: trio
+    steps:
+      - {as: sara, do: proposeRemoval, with: {member: arash}, call: removal}
+      - {as: arash, see: {changes.removal.kind: remove_member, changes.removal.member: arash, changes.removal.needs_me: false, changes.removal.starts: null}}
+      - {as: arash, do: answerChange, with: {change: removal, accept: false}, fails: not_yours}
+      - {as: nima, do: answerChange, with: {change: removal, accept: true}}
+      - {as: arash, do: editHouse, with: {cat: ملوس}, fails: not_member}
+      - {as: sara, see: {house.members: {count: 2}, turns.toilet@thu.state: offered}}
+
+  - id: HOUSE-S26
+    title: One no keeps the person in the house
+    covers: [HOUSE-20, CHORE-14]
+    start: trio
+    steps:
+      - {as: sara, do: proposeRemoval, with: {member: arash}, call: removal}
+      - {as: nima, do: answerChange, with: {change: removal, accept: false}}
+      - {as: sara, see: {house.members: {count: 3}, changes: {count: 0}, news.0.key: removal_declined, news.0.values.name: آرش}}
+
+  - id: HOUSE-S27
+    title: In a house of two, nobody can remove the other
+    covers: [HOUSE-20]
+    start: pair
+    steps:
+      - {as: sara, do: proposeRemoval, with: {member: nima}, fails: not_possible}
+
+  - id: HOUSE-S28
+    title: When someone leaves during setup, the draft is made again for the others
+    covers: [HOUSE-21]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: arash, do: leaveHouse}
+      - {as: sara, see: {draft.owners.toilet: nima, draft.owners.trash: nima, draft.owners.groceries: sara, draft.accepted: []}}
+
+  - id: HOUSE-S29
+    title: Setup no longer waits for someone who left
+    covers: [HOUSE-21]
+    start: trio_guessed
+    steps:
+      - {as: sara, rates: {toilet: 5, vacuuming: 2, trash: 3, groceries: 4, kitchen: 4, dusting: 1}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: sara, see: {draft: null}}
+      - {as: arash, do: leaveHouse}
+      - {as: sara, see: {draft.owners.toilet: nima, draft.owners.vacuuming: sara}}
+
+  - id: HOUSE-S30
+    title: Someone left alone keeps their turns this week and gets no new ones
+    covers: [HOUSE-22]
+    start: pair
+    steps:
+      - {as: nima, do: leaveHouse}
+      - {as: sara, see: {turns.toilet@thu.owner: sara, turns.toilet@thu.state: planned}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {house.living: false, step: invite, turns.dishes@sat+1: absent, turns.toilet@thu+1: absent, turns.vacuuming@fri+1: absent}}
+
+  - id: HOUSE-S31
+    title: When a second person joins someone who was alone, the house is in setup again with everything kept
+    covers: [HOUSE-22]
+    start: pair
+    steps:
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {as: nima, do: leaveHouse}
+      - {now: "sat+1 10:00"}
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, see: {me.status: active, step: guess}}
+      - {as: sara, see: {house.living: false, chores: {count: 3}, chores.toilet.my_rating: 2, setup.my_guess: null, room.bar: 1, plan.state: trial}}
+
+  - id: HOUSE-S32
+    title: The house is gone when the last member leaves
+    covers: [HOUSE-23]
+    start: house
+    steps:
+      - {as: sara, do: newInvite, call: last_code}
+      - {as: sara, do: leaveHouse}
+      - {as: nima, do: joinHouse, with: {code: last_code, name: نیما}, fails: bad_link}
+
+  - id: HOUSE-S33
+    title: A device stays with its real house, and leaves a sample house when it joins one
+    covers: [HOUSE-2]
+    start: house
+    steps:
+      - {as: sara, do: createHouse, with: {house: خونه‌ی دیگه, name: سارا}, fails: not_possible}
+      - {as: sara, do: createDemo, with: {start: story}, fails: not_possible}
+      - {as: sara, do: newInvite, call: invite}
+      - {as: nima, do: createDemo, with: {start: story}}
+      - {as: nima, do: joinHouse, with: {code: invite, name: نیما}}
+      - {as: nima, see: {demo: null, me.name: نیما, house.members: {count: 2}}}

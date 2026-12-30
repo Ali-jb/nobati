@@ -1,0 +1,169 @@
+# The contract between any screen and any server.
+#
+# HTTP: GET /api/view returns {view}. Every command is POST /api/<command> with a JSON
+# body, and returns {view} with the caller's new view. Commands with "gives" add those
+# fields next to "view". A failure returns {error: <code>} with the status below.
+# The caller is known by a cookie that createHouse, joinHouse, useMoveCode or createDemo sets.
+# GET /api/view fails with not_member for a caller without a house.
+# GET /api/health returns 200 {ok: true}, or 503 when the database cannot be reached.
+#
+# Types: text is cleaned as in BASE-8. day is sat sun mon tue wed thu fri.
+# id values are opaque texts. A turn id is <chore id>@<date its turn was made for>.
+
+errors:
+  bad_input: 400
+  bad_link: 404
+  busy: 409
+  house_full: 409
+  limit: 409
+  name_taken: 409
+  need_chore: 409
+  need_two: 409
+  needs_plus: 402
+  not_found: 404
+  not_in_demo: 403
+  not_member: 401
+  not_possible: 409
+  not_yours: 403
+  slow_down: 429
+  too_early: 409
+
+# Every command can also fail with not_member and bad_input. Arriving members can only use
+# rate, acceptSplit, swapDraft, renameMe, createMoveCode, leaveHouse and seenNews.
+# Everything else gives them not_possible.
+commands:
+  # Without being a member
+  previewInvite: {in: {code: text}, gives: {house: text, cat: text, people: number, full: bool}, fails: [bad_link, slow_down], open: true}
+  createHouse: {in: {house: text, cat: optional text, name: text}, fails: [not_possible], open: true}
+  joinHouse: {in: {code: text, name: text}, fails: [bad_link, busy, house_full, name_taken, not_possible, slow_down], open: true}
+  useMoveCode: {in: {code: text}, fails: [bad_link, not_possible, slow_down], open: true}
+  createDemo: {in: {start: story|running}, fails: [not_possible], open: true}
+
+  # House and people
+  everyoneIsHere: {in: {}, fails: [need_two]}
+  editHouse: {in: {house: optional text, cat: optional text}, fails: []}
+  renameMe: {in: {name: text}, fails: [name_taken]}
+  newInvite: {in: {}, gives: {code: text}, fails: [not_possible]}      # not in a sample house
+  createMoveCode: {in: {}, gives: {code: text}, fails: []}
+  leaveHouse: {in: {}, fails: []}                     # returns {view: null}
+  proposeRemoval: {in: {member: id}, fails: [busy, not_found, not_possible]}
+
+  # Chores
+  startChores: {in: {template: roommates|couple, eat_together: bool}, fails: [not_possible]}
+  finishChores: {in: {}, fails: [need_chore]}
+  addChore: {in: {name: text, icon: optional icon, type: optional daily|turn|split|own, days: optional list of day, rating: optional 1-5}, fails: [limit, name_taken, needs_plus]}
+  editChore: {in: {chore: id, name: optional text, icon: optional icon, type: optional daily|turn|split|own, days: optional list of day, rating: optional 1-5}, fails: [busy, limit, name_taken, need_chore, not_found]}
+  removeChore: {in: {chore: id}, fails: [busy, need_chore, not_found]}
+  answerChange: {in: {change: id, accept: bool, rating: optional 1-5}, fails: [not_found, not_yours]}
+  withdrawChange: {in: {change: id}, fails: [not_found, not_possible, not_yours]}
+
+  # Setup and agreement
+  guess: {in: {percent: number}, fails: [not_possible]}
+  seenTotal: {in: {}, fails: [not_possible]}
+  rate: {in: {chore: id, value: 1-5}, fails: [not_found]}
+  swapDraft: {in: {a: id, b: id}, fails: [not_found, not_possible]}
+  acceptSplit: {in: {}, fails: [not_possible]}
+
+  # The week
+  markDone: {in: {turn: id}, fails: [not_found, not_possible, not_yours, too_early]}
+  undoDone: {in: {turn: id}, fails: [not_found, not_possible, not_yours]}
+  cantToday: {in: {turn: id}, fails: [not_found, not_possible, not_yours]}
+  takeTurn: {in: {turn: id}, fails: [not_found, not_possible]}
+  doForEveryone: {in: {chore: id}, fails: [not_found, not_possible]}
+  drawCard: {in: {turn: id}, fails: [not_found, not_possible, not_yours]}
+  finishCard: {in: {turn: id}, fails: [not_found, not_possible, not_yours]}
+  setCards: {in: {cards: list of text}, fails: [needs_plus]}
+
+  # Room, thanks, news
+  chooseItem: {in: {item: item}, fails: [needs_plus, not_possible, not_yours]}
+  sendThanks: {in: {turn: optional id, recap_member: optional id}, fails: [not_found, not_possible]}   # exactly one of the two
+  seenNews: {in: {news: id}, fails: []}
+
+  # Plan
+  buyPlus: {in: {period: month|season}, fails: []}
+
+  # Sample house only
+  actAs: {in: {member: id}, fails: [not_found, not_in_demo]}
+  skipDay: {in: {}, fails: [not_in_demo]}
+  skipWeek: {in: {}, fails: [not_in_demo]}
+  restartDemo: {in: {start: story|running}, fails: [not_in_demo]}
+
+  # Test mode only (QUAL-16)
+  testClock: {in: {now: text}, fails: [not_found], open: true}      # sets the time for the whole app
+
+# What one member sees. "null" means nothing to show. Lists follow the order in the rules.
+view:
+  step: chores|invite|guess|total|rate|wait|agree|home     # SETUP-1
+  time: {now: date and time, today: date, week_start: date}
+  me: {id: id, name: text, colour: colour, status: active|arriving}
+  house:
+    name: text
+    cat: text
+    living: bool
+    everyone_is_here: bool
+    invite_code: text or null                              # null in a sample house
+    members: [{id: id, name: text, colour: colour, status: active|arriving}]
+    former: [{id: id, name: text}]                         # people who left, while a turn in this view names them
+  chores: [{id: id, name: text, icon: icon, type: type, days: [day], my_rating: 1-5 or null}]
+  setup:                                                   # null when living and nobody is arriving
+    my_guess: number or null
+    total: number or null
+    total_people: number or null                           # how many guesses the total is from
+    finished: [member id]                                  # who has guessed and rated everything
+  draft:                                                   # null when there is none
+    owners: {chore id: member id}
+    accepted: [member id]
+    starts: date                                           # today in setup, else the next week
+    changed: bool                                          # swapped or remade, and I have not accepted since
+  changes:                                                 # oldest first, until they start or end
+    - id: id
+      state: open|accepted
+      kind: add|edit|remove|remove_member
+      chore: chore or null                                 # as it would become
+      chore_id: id or null
+      member: member id or null
+      by: member id
+      accepted: [member id]
+      needs_me: bool
+      starts: date or null                                 # null for remove_member
+  turns:
+    - id: id
+      chore_id: id
+      name: text                                           # kept even if the chore is removed later
+      icon: icon
+      date: date                                           # the day it is due now
+      owner: member id or null                             # null when open or offered, unless mine
+      mine: bool
+      state: planned|today|offered|done|open
+      done_by: member id or null
+      done_at: date and time or null
+      for_everyone: bool                                   # WEEK-13
+      card: text or null                                   # only for its owner
+      can: [command]                                       # what would succeed for me now, in the order of commands above
+  reminder: [turn id]                                      # empty when there is none
+  news: [{id: id, key: copy key, values: {name: value}}]
+  room: {items: [item], next: item or null, chooser: member id or null, bar: number, goal: 16, complete: bool}   # complete: all seven are there
+  recap: {week_start: date, done: number, lines: [{member: member id, key: rescue|for_everyone|did_chore|did_daily, values: {name: value}, can_thank: bool}]}   # or null
+  cards: [text]
+  balance: {house: balanced|uneven, mine: number or null}  # percent of an equal share, null before the first full week
+  plan: {state: trial|free|plus, last_day: date or null, everything: bool}
+  demo: {start: story|running}                             # or null
+
+# News keys, all under "news." in copy.fa.yaml, with their values. In news and recap, people and
+# chores are given by name as text, items by their key, and days as dates.
+news:
+  item_arrived: [item]
+  turn_taken: [name, chore]
+  swap_back: [name, chore, day]        # to the first owner: the helper's turn that is now theirs
+  turn_moved: [chore]
+  thanks_turn: [name, chore]
+  thanks_week: [name]
+  add_accepted: [chore]
+  edit_accepted: [chore]
+  remove_accepted: [chore]
+  change_declined: [chore]
+  removal_declined: [name]
+  member_joined: [name]
+  member_left: [name]
+  own_twice: [chore]
+  trial_ending: [date]

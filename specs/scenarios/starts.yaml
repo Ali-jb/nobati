@@ -1,0 +1,87 @@
+# Named starts. A start may build on another with "from". The clock begins at "sat 10:00".
+#
+# trio's first week, from the draft with the sample ratings (VEC-01):
+#   toilet arash (thu) · vacuuming sara (fri) · trash arash (sat mon wed)
+#   groceries nima (tue) · kitchen nima (wed) · dusting sara (fri)
+#   dishes: sat sara, sun nima, mon arash, tue sara, wed nima, thu arash, fri sara,
+#           then sat+1 nima, sun+1 arash, mon+1 sara, and so on
+starts:
+  empty:
+    says: Nobody is using the app
+    steps: []
+
+  house:
+    says: Sara has just created a house. No chores yet.
+    steps:
+      - {as: sara, do: createHouse, with: {house: خونه‌ی سپیدار, name: سارا}}
+
+  chores:
+    says: Sara's house has the roommates list, eating together. The list is not finished.
+    from: house
+    steps:
+      - {as: sara, do: startChores, with: {template: roommates, eat_together: true}}
+
+  trio_joined:
+    says: Sara, Nima and Arash are in, and the list is finished. The house is still open.
+    from: chores
+    steps:
+      - {as: sara, do: finishChores}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: arash, do: joinHouse, with: {code: house.invite_code, name: آرش}}
+
+  trio_guessed:
+    says: Everyone is here and has guessed. The total is 140. Nobody has rated.
+    from: trio_joined
+    steps:
+      - {as: sara, do: everyoneIsHere}
+      - {as: sara, do: guess, with: {percent: 60}}
+      - {as: nima, do: guess, with: {percent: 45}}
+      - {as: arash, do: guess, with: {percent: 35}}
+
+  trio_draft:
+    says: All three have rated with the sample ratings and seen the total. The draft is ready.
+    from: trio_guessed
+    steps:
+      - {as: sara, do: seenTotal}
+      - {as: nima, do: seenTotal}
+      - {as: arash, do: seenTotal}
+      - {as: sara, rates: {toilet: 5, vacuuming: 2, trash: 3, groceries: 4, kitchen: 4, dusting: 1}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: arash, rates: {toilet: 4, vacuuming: 3, trash: 2, groceries: 5, kitchen: 3, dusting: 5}}
+
+  trio:
+    says: The three live together since Saturday of week 1, 10:00.
+    from: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+
+  trio_week2:
+    says: Everything in week 1 was done. It is Saturday of week 2, 10:00.
+    from: trio
+    steps:
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+
+  pair:
+    says: Sara and Nima live together since Saturday of week 1, 10:00, with only dishes (daily), toilet (turn, Thursday) and vacuuming (split, Friday). Sara has toilet, Nima has vacuuming.
+    steps:
+      - {as: sara, do: createHouse, with: {house: خونه‌ی دو نفره, name: سارا}}
+      - {as: sara, do: startChores, with: {template: roommates, eat_together: true}}
+      - {as: sara, do: removeChore, with: {chore: trash}}
+      - {as: sara, do: removeChore, with: {chore: groceries}}
+      - {as: sara, do: removeChore, with: {chore: kitchen}}
+      - {as: sara, do: removeChore, with: {chore: dusting}}
+      - {as: sara, do: removeChore, with: {chore: ironing}}
+      - {as: sara, do: finishChores}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, do: everyoneIsHere}
+      - {as: sara, do: guess, with: {percent: 80}}
+      - {as: nima, do: guess, with: {percent: 40}}
+      - {as: sara, do: seenTotal}
+      - {as: nima, do: seenTotal}
+      - {as: sara, rates: {toilet: 2, vacuuming: 4}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 2}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}

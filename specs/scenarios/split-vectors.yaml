@@ -1,0 +1,172 @@
+# Made by: node docs/research/split-simulation.js --vectors. Do not edit by hand.
+# People are joining numbers from 1. "cannot" lists who may not get each chore.
+area: split-vectors
+vectors:
+  - id: VEC-01
+    title: "Sample house, first week"
+    covers: [SPLIT-1, SPLIT-6]
+    types: [turn, split, split, split, split, split]
+    ratings: [[5, 2, 3, 4, 4, 1], [4, 4, 1, 3, 2, 3], [4, 3, 2, 5, 3, 5]]
+    cannot: [[], [], [], [], [], []]
+    totals: [0, 0, 0]
+    owners: [3, 1, 3, 2, 2, 1]
+  - id: VEC-02
+    title: "Sample house, week 2"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5]
+    types: [turn, split, split, split, split, split]
+    ratings: [[5, 2, 3, 4, 4, 1], [4, 4, 1, 3, 2, 3], [4, 3, 2, 5, 3, 5]]
+    cannot: [[3], [], [], [], [], []]
+    totals: [1579, 2941, 2727]
+    owners: [2, 1, 3, 1, 3, 1]
+  - id: VEC-03
+    title: "Sample house, week 3"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5]
+    types: [turn, split, split, split, split, split]
+    ratings: [[5, 2, 3, 4, 4, 1], [4, 4, 1, 3, 2, 3], [4, 3, 2, 5, 3, 5]]
+    cannot: [[2, 3], [1], [3], [], [], [1]]
+    totals: [5263, 5294, 5000]
+    owners: [1, 3, 2, 2, 2, 3]
+  - id: VEC-04
+    title: "Sample house, week 4"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5]
+    types: [turn, split, split, split, split, split]
+    ratings: [[5, 2, 3, 4, 4, 1], [4, 4, 1, 3, 2, 3], [4, 3, 2, 5, 3, 5]]
+    cannot: [[], [], [], [], [], []]
+    totals: [7895, 8823, 8637]
+    owners: [1, 3, 2, 2, 3, 1]
+  - id: VEC-05
+    title: "Sample house, week 5"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5]
+    types: [turn, split, split, split, split, split]
+    ratings: [[5, 2, 3, 4, 4, 1], [4, 4, 1, 3, 2, 3], [4, 3, 2, 5, 3, 5]]
+    cannot: [[1], [3], [2], [2], [], []]
+    totals: [9474, 8235, 8638]
+    owners: [2, 1, 3, 3, 2, 1]
+  - id: VEC-06
+    title: "Sample house, week 6"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5]
+    types: [turn, split, split, split, split, split]
+    ratings: [[5, 2, 3, 4, 4, 1], [4, 4, 1, 3, 2, 3], [4, 3, 2, 5, 3, 5]]
+    cannot: [[1, 2], [], [], [], [], [1]]
+    totals: [7369, 9411, 9547]
+    owners: [3, 1, 1, 1, 2, 2]
+  - id: VEC-07
+    title: "Rating everything 5 equals rating everything 1"
+    covers: [SPLIT-2]
+    types: [split, split, split, split]
+    ratings: [[5, 5, 5, 5], [1, 1, 1, 1]]
+    cannot: [[], [], [], []]
+    totals: [0, 0]
+    owners: [1, 1, 2, 2]
+  - id: VEC-08
+    title: "A missing rating counts as 3"
+    covers: [SPLIT-2]
+    types: [split, split, split]
+    ratings: [[null, 5, 1], [3, 1, 5]]
+    cannot: [[], [], []]
+    totals: [0, 0]
+    owners: [1, 2, 1]
+  - id: VEC-09
+    title: "Points are rounded, halves up"
+    covers: [SPLIT-2]
+    types: [split, split, split]
+    ratings: [[1, 1, 1], [1, 2, 4], [5, 3, 1]]
+    cannot: [[], [], []]
+    totals: [0, 0, 0]
+    owners: [2, 1, 3]
+  - id: VEC-10
+    title: "One chore goes to the person with the lowest total"
+    covers: [SPLIT-5]
+    types: [split]
+    ratings: [[3], [3], [3]]
+    cannot: [[]]
+    totals: [9000, 4000, 7000]
+    owners: [2]
+  - id: VEC-11
+    title: "Full tie: the first joining numbers win"
+    covers: [SPLIT-6]
+    types: [split, split]
+    ratings: [[3, 3], [3, 3], [3, 3]]
+    cannot: [[], []]
+    totals: [0, 0, 0]
+    owners: [1, 2]
+  - id: VEC-12
+    title: "Equal highest totals: the second highest decides"
+    covers: [SPLIT-6]
+    types: [split, split]
+    ratings: [[3, 3], [3, 3], [3, 3]]
+    cannot: [[], []]
+    totals: [9000, 1000, 0]
+    owners: [2, 3]
+  - id: VEC-13
+    title: "Only one person left in the round"
+    covers: [SPLIT-3]
+    types: [turn, split]
+    ratings: [[5, 1], [1, 5], [3, 3]]
+    cannot: [[2, 3], []]
+    totals: [30000, 0, 0]
+    owners: [1, 3]
+  - id: VEC-14
+    title: "Two weeks in a row blocks the person who minds it least"
+    covers: [SPLIT-4]
+    types: [split, split]
+    ratings: [[1, 5], [5, 1]]
+    cannot: [[1], []]
+    totals: [0, 0]
+    owners: [2, 1]
+  - id: VEC-15
+    title: "Random house, 2 people and 5 chores"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5, SPLIT-6]
+    types: [turn, turn, split, split, split]
+    ratings: [[1, 1, 5, 4, 3], [3, 3, 2, 3, 4]]
+    cannot: [[], [], [], [], []]
+    totals: [14999, 15333]
+    owners: [1, 1, 2, 2, 1]
+  - id: VEC-16
+    title: "Random house, 2 people and 8 chores"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5, SPLIT-6]
+    types: [turn, turn, split, split, split, split, split, split]
+    ratings: [[2, 1, 4, 3, 1, 2, 2, 3], [2, 5, 2, 5, 1, 1, 1, 2]]
+    cannot: [[], [], [], [], [], [], [], []]
+    totals: [15557, 15264]
+    owners: [1, 1, 2, 1, 2, 2, 2, 2]
+  - id: VEC-17
+    title: "Random house, 3 people and 7 chores"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5, SPLIT-6]
+    types: [turn, turn, split, split, split, split, split]
+    ratings: [[3, 4, 1, 5, 3, 4, 4], [5, 4, 5, 5, 1, 1, 2], [3, 1, 1, 4, 2, 3, 3]]
+    cannot: [[1], [3], [], [], [], [], []]
+    totals: [8334, 9132, 8235]
+    owners: [3, 1, 3, 2, 3, 2, 1]
+  - id: VEC-18
+    title: "Random house, 4 people and 6 chores"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5, SPLIT-6]
+    types: [turn, turn, split, split, split, split]
+    ratings: [[5, 4, 4, 2, 2, 1], [1, 5, 2, 1, 4, 2], [1, 4, 5, 3, 5, 4], [5, 1, 3, 4, 5, 5]]
+    cannot: [[], [], [], [], [], []]
+    totals: [6667, 8000, 7273, 6956]
+    owners: [3, 4, 4, 2, 1, 1]
+  - id: VEC-19
+    title: "Random house, 5 people and 6 chores"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5, SPLIT-6]
+    types: [turn, turn, split, split, split, split]
+    ratings: [[5, 3, 5, 5, 3, 5], [1, 3, 2, 4, 3, 4], [5, 3, 5, 3, 4, 4], [3, 2, 2, 1, 1, 5], [5, 4, 1, 4, 3, 4]]
+    cannot: [[1, 2, 3, 4], [1, 2, 3, 5], [2], [], [], []]
+    totals: [5000, 4117, 4583, 4999, 6191]
+    owners: [5, 4, 3, 4, 1, 2]
+  - id: VEC-20
+    title: "Random house, 5 people and 8 chores"
+    covers: [SPLIT-3, SPLIT-4, SPLIT-5, SPLIT-6]
+    types: [turn, turn, split, split, split, split, split, split]
+    ratings: [[5, 2, 5, 4, 5, 4, 5, 1], [5, 3, 3, 1, 2, 2, 5, 5], [4, 4, 5, 4, 4, 5, 3, 2], [3, 4, 5, 1, 3, 3, 3, 1], [2, 3, 3, 1, 1, 1, 1, 1]]
+    cannot: [[1, 3, 4, 5], [1, 2, 3, 4], [1], [2], [], [], [], []]
+    totals: [5162, 4616, 4838, 4782, 4614]
+    owners: [2, 5, 3, 4, 2, 1, 4, 1]
+  - id: VEC-21
+    title: "The largest house: 5 people and 10 chores"
+    covers: [SPLIT-6, SPLIT-11]
+    types: [turn, turn, split, split, split, split, split, split, split, split]
+    ratings: [[5, 5, 1, 1, 3, 3, 4, 2, 2, 4], [4, 5, 3, 4, 3, 3, 2, 3, 4, 1], [2, 5, 5, 4, 3, 2, 5, 2, 2, 3], [5, 3, 5, 3, 3, 2, 3, 2, 5, 3], [5, 5, 3, 3, 4, 5, 3, 4, 1, 4]]
+    cannot: [[2, 3, 4, 5], [1, 2, 3, 4], [], [], [3], [], [], [], [], []]
+    totals: [4333, 4689, 4545, 4999, 4324]
+    owners: [1, 5, 1, 4, 2, 3, 2, 4, 5, 3]

@@ -1,0 +1,360 @@
+# Chores: rules/03-chores.md
+#
+# Owners used here were calculated with docs/research/split-simulation.js:
+#   The trio without dusting: toilet arash · vacuuming, groceries sara · trash, kitchen nima
+area: chores
+scenarios:
+
+  # What a chore is
+
+  - id: CHORE-S01
+    title: Two chores cannot have the same name
+    covers: [CHORE-1]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: " ظرف‌ها "}, fails: name_taken}
+      - {as: sara, do: editChore, with: {chore: toilet, name: جاروبرقی}, fails: name_taken}
+      - {as: sara, see: {chores: {count: 8}, chores.toilet.name: سرویس بهداشتی}}
+
+  - id: CHORE-S02
+    title: The number of days must fit the type
+    covers: [CHORE-1]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: turn, days: [sat, sun]}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sat, sun, mon, tue]}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: []}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: daily, days: [sat]}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: own, days: [sat]}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sat, sun, mon]}, call: windows}
+      - {as: sara, see: {chores.windows.days: [sat, sun, mon]}}
+
+  - id: CHORE-S03
+    title: A daily chore has all seven days and an own chore has none
+    covers: [CHORE-1]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: گربه, type: daily}, call: cat_food}
+      - {as: sara, do: addChore, with: {name: اتاق خودم, type: own}, call: my_room}
+      - {as: sara, see: {chores.cat_food.days: [sat, sun, mon, tue, wed, thu, fri], chores.my_room.days: []}}
+
+  - id: CHORE-S04
+    title: A house has at most 10 chores that the app gives out
+    covers: [CHORE-1]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: حیاط, type: split, days: [sat]}}
+      - {as: sara, do: addChore, with: {name: راه‌پله, type: split, days: [sun]}}
+      - {as: sara, do: addChore, with: {name: یخچال, type: turn, days: [mon]}}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: turn, days: [tue]}}
+      - {as: sara, do: addChore, with: {name: گلدون‌ها, type: split, days: [wed]}, fails: limit}
+      - {as: sara, do: editChore, with: {chore: ironing, type: split, days: [wed]}, fails: limit}
+      - {as: sara, do: addChore, with: {name: گلدون‌ها, type: daily}}
+      - {as: sara, see: {chores: {count: 13}, chores.ironing.type: own}}
+
+  - id: CHORE-S05
+    title: A house has at most 20 chores
+    covers: [CHORE-1]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: کار ۱, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۲, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۳, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۴, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۵, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۶, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۷, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۸, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۹, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۱۰, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۱۱, type: own}}
+      - {as: sara, do: addChore, with: {name: کار ۱۲, type: own}}
+      - {as: sara, see: {chores: {count: 20}}}
+      - {as: sara, do: addChore, with: {name: کار ۱۳, type: own}, fails: limit}
+
+  - id: CHORE-S06
+    title: Only the known icons can be used
+    covers: [CHORE-2]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: ماشین, icon: car}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: ملافه‌ها, icon: laundry}, call: sheets}
+      - {as: sara, see: {chores.sheets.icon: laundry}}
+
+  - id: CHORE-S07
+    title: Chores stay in the order they were added, also after an edit
+    covers: [CHORE-3]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها}}
+      - {as: sara, do: editChore, with: {chore: dishes, name: ظرف و قابلمه}}
+      - {as: sara, see: {chores.0.name: ظرف و قابلمه, chores.1.icon: toilet, chores.7.icon: ironing, chores.8.name: پنجره‌ها}}
+
+  # The ready-made list
+
+  - id: CHORE-S08
+    title: The list for roommates who eat together
+    covers: [CHORE-4]
+    start: house
+    steps:
+      - {as: sara, do: startChores, with: {template: roommates, eat_together: true}}
+      - as: sara
+        see:
+          chores: {count: 8}
+          chores.dishes.name: ظرف‌ها
+          chores.dishes.type: daily
+          chores.toilet.type: turn
+          chores.toilet.days: [thu]
+          chores.vacuuming.type: split
+          chores.vacuuming.days: [fri]
+          chores.trash.type: split
+          chores.trash.days: [sat, mon, wed]
+          chores.groceries.type: split
+          chores.groceries.days: [tue]
+          chores.kitchen.type: split
+          chores.kitchen.days: [wed]
+          chores.dusting.type: split
+          chores.dusting.days: [fri]
+          chores.ironing.type: own
+          chores.cooking: absent
+          chores.laundry: absent
+
+  - id: CHORE-S09
+    title: Choosing the couple's list replaces the whole list
+    covers: [CHORE-4]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها}, call: windows}
+      - {as: sara, do: startChores, with: {template: couple, eat_together: true}}
+      - {as: sara, see: {chores: {count: 9}, chores.windows: absent, chores.dusting: absent, chores.dishes.type: daily, chores.cooking.type: daily, chores.laundry.type: own}}
+
+  - id: CHORE-S10
+    title: If people eat apart, everyone does their own dishes and nobody cooks for the house
+    covers: [CHORE-4]
+    start: house
+    steps:
+      - {as: sara, do: startChores, with: {template: roommates, eat_together: false}}
+      - {as: sara, see: {chores: {count: 8}, chores.dishes.type: own, chores.dishes.days: []}}
+      - {as: sara, do: startChores, with: {template: couple, eat_together: false}}
+      - {as: sara, see: {chores: {count: 8}, chores.dishes.type: own, chores.cooking: absent}}
+
+  - id: CHORE-S11
+    title: The ready-made list cannot be used in a living house
+    covers: [CHORE-4]
+    start: trio
+    steps:
+      - {as: sara, do: startChores, with: {template: couple, eat_together: true}, fails: not_possible}
+
+  - id: CHORE-S12
+    title: The list is finished only when something in it has turns
+    covers: [CHORE-5]
+    start: house
+    steps:
+      - {as: sara, do: finishChores, fails: need_chore}
+      - {as: sara, do: addChore, with: {name: اتو, type: own}}
+      - {as: sara, do: finishChores, fails: need_chore}
+      - {as: sara, do: addChore, with: {name: ظرف‌ها, type: daily}}
+      - {as: sara, do: finishChores}
+      - {as: sara, see: {step: invite}}
+
+  # Adding, editing, removing
+
+  - id: CHORE-S13
+    title: A chore with only a name goes to the emptiest day, the earliest one on a tie
+    covers: [CHORE-6]
+    start: chores
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها}, call: windows}
+      - {as: sara, see: {chores.windows.icon: other, chores.windows.type: split, chores.windows.days: [sun], chores.windows.my_rating: null}}
+      - {as: sara, do: addChore, with: {name: حیاط}, call: yard}
+      - {as: sara, see: {chores.yard.days: [sat]}}
+
+  - id: CHORE-S14
+    title: During setup any member changes the list at once
+    covers: [CHORE-7]
+    start: trio_joined
+    steps:
+      - {as: nima, do: addChore, with: {name: پنجره‌ها}, call: windows}
+      - {as: nima, do: removeChore, with: {chore: dusting}}
+      - {as: nima, do: editChore, with: {chore: toilet, type: split, days: [mon, thu]}}
+      - {as: sara, see: {chores.windows.type: split, chores.dusting: absent, chores.toilet.type: split, chores.toilet.days: [mon, thu], changes: {count: 0}}}
+
+  - id: CHORE-S15
+    title: The draft is made again only when the chores that it splits change
+    covers: [CHORE-7]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: removeChore, with: {chore: ironing}}
+      - {as: sara, see: {draft.accepted: [sara], draft.owners.trash: arash}}
+      - {as: nima, do: removeChore, with: {chore: dusting}}
+      - {as: sara, see: {draft.accepted: [], draft.owners.trash: nima, draft.owners.dusting: absent}}
+
+  - id: CHORE-S16
+    title: A chore added after the draft must be rated before there is a new draft
+    covers: [CHORE-7, SETUP-7]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: addChore, with: {name: پنجره‌ها, type: split, days: [sun], rating: 4}, call: windows}
+      - {as: nima, see: {draft: null, step: wait, chores.windows.my_rating: 4}}
+      - {as: sara, see: {step: rate}}
+      - {as: sara, rates: {windows: 3}}
+      - {as: arash, rates: {windows: 3}}
+      - {as: sara, see: {step: agree, draft.accepted: [], draft.owners.windows: {not: null}}}
+
+  - id: CHORE-S17
+    title: In a living house a new name, icon or day applies at once, and the coming turn moves
+    covers: [CHORE-8]
+    start: trio
+    steps:
+      - {as: nima, do: editChore, with: {chore: toilet, name: توالت, days: [mon]}}
+      - {as: nima, do: editChore, with: {chore: ironing, icon: laundry}}
+      - {as: sara, see: {chores.toilet.name: توالت, chores.toilet.days: [mon], turns.toilet@thu.date: "2026-12-28", chores.7.icon: laundry, changes: {count: 0}}}
+
+  - id: CHORE-S18
+    title: If the new day has passed, this week's turn stays and the next one moves
+    covers: [CHORE-8]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: sara, do: editChore, with: {chore: kitchen, days: [sun]}}
+      - {as: sara, see: {chores.kitchen.days: [sun], turns.kitchen@wed.date: "2026-12-30", turns.kitchen@wed.state: planned}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.kitchen@sun+1.date: "2027-01-03", turns.kitchen@wed+1: absent}}
+
+  - id: CHORE-S19
+    title: In a living house adding, removing, and changing the type or number of days wait for everyone
+    covers: [CHORE-9]
+    start: trio
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sun]}, call: windows}
+      - {as: sara, do: removeChore, with: {chore: trash}}
+      - {as: sara, do: editChore, with: {chore: toilet, type: split}}
+      - {as: sara, do: editChore, with: {chore: kitchen, days: [sun, wed]}}
+      - {as: nima, see: {chores.windows: absent, chores.trash.type: split, chores.toilet.type: turn, chores.kitchen.days: [wed]}}
+      - {as: nima, see: {changes.windows.kind: add, changes.trash.kind: remove, changes.toilet.kind: edit, changes.toilet.chore.type: split, changes.kitchen.kind: edit, changes.kitchen.chore.days: [sun, wed]}}
+
+  - id: CHORE-S20
+    title: A chore can have only one open change
+    covers: [CHORE-10]
+    start: trio
+    steps:
+      - {as: sara, do: removeChore, with: {chore: trash}}
+      - {as: nima, do: editChore, with: {chore: trash, type: own, days: []}, fails: busy}
+      - {as: nima, do: removeChore, with: {chore: trash}, fails: busy}
+      - {as: nima, do: removeChore, with: {chore: dusting}}
+      - {as: nima, see: {changes: {count: 2}}}
+
+  - id: CHORE-S21
+    title: A removed chore has no turns from the next week, and its finished turns still count
+    covers: [CHORE-11, CHORE-13]
+    start: trio
+    steps:
+      - {as: sara, do: removeChore, with: {chore: trash}, call: no_trash}
+      - {as: nima, do: answerChange, with: {change: no_trash, accept: true}}
+      - {as: arash, do: answerChange, with: {change: no_trash, accept: true}}
+      - {as: sara, see: {turns.trash@mon.state: planned}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {chores.trash: absent, turns.trash@sat+1: absent, turns.trash@mon+1: absent, recap.done: 15}}
+
+  # Changes that need everyone
+
+  - id: CHORE-S22
+    title: A change is accepted when the last active member says yes
+    covers: [CHORE-12]
+    start: trio
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sun]}, call: windows}
+      - {as: sara, see: {changes.windows.needs_me: false}}
+      - {as: nima, see: {changes.windows.by: sara, changes.windows.accepted: [sara], changes.windows.needs_me: true}}
+      - {as: nima, do: answerChange, with: {change: windows, accept: true}}
+      - {as: arash, see: {changes.windows.accepted: {has: nima}, changes.windows.needs_me: true}}
+      - {as: arash, do: answerChange, with: {change: windows, accept: true}}
+      - {as: nima, see: {changes.windows.state: accepted, news.0.key: add_accepted, news.0.values.chore: پنجره‌ها}}
+
+  - id: CHORE-S23
+    title: An accepted change starts with the next week
+    covers: [CHORE-13, CHORE-16]
+    start: trio
+    steps:
+      - {as: sara, do: editChore, with: {chore: ironing, type: split, days: [sat], rating: 2}, call: shared_ironing}
+      - {as: nima, do: answerChange, with: {change: shared_ironing, accept: true, rating: 4}}
+      - {as: arash, do: answerChange, with: {change: shared_ironing, accept: true}}
+      - {as: nima, see: {chores.ironing.type: own, turns.ironing@sat: absent}}
+      - {now: "sat+1 04:00"}
+      - {as: nima, see: {chores.ironing.type: split, chores.ironing.my_rating: 4, turns.ironing@sat+1.state: today}}
+
+  - id: CHORE-S24
+    title: One no ends the change, and nobody learns who said it
+    covers: [CHORE-14]
+    start: trio
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sun]}, call: windows}
+      - {as: arash, do: answerChange, with: {change: windows, accept: false}}
+      - {as: sara, see: {changes: {count: 0}, news.0.key: change_declined, news.0.values.chore: پنجره‌ها, news.0.values.name: absent}}
+      - {as: nima, see: {news.0.key: change_declined}}
+      - {as: nima, do: answerChange, with: {change: windows, accept: true}, fails: not_found}
+
+  - id: CHORE-S25
+    title: Only the person who suggested a change can take it back, until it is accepted
+    covers: [CHORE-15]
+    start: trio
+    steps:
+      - {as: sara, do: removeChore, with: {chore: trash}, call: no_trash}
+      - {as: nima, do: withdrawChange, with: {change: no_trash}, fails: not_yours}
+      - {as: sara, do: withdrawChange, with: {change: no_trash}}
+      - {as: nima, see: {changes: {count: 0}}}
+      - {as: sara, do: removeChore, with: {chore: dusting}, call: no_dusting}
+      - {as: nima, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: sara, do: withdrawChange, with: {change: no_dusting}, fails: not_possible}
+
+  - id: CHORE-S26
+    title: A yes to a new chore can carry a rating, and is 3 without one
+    covers: [CHORE-16]
+    start: trio
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sun], rating: 1}, call: windows}
+      - {as: nima, do: answerChange, with: {change: windows, accept: true, rating: 5}}
+      - {as: arash, do: answerChange, with: {change: windows, accept: true}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {chores.windows.my_rating: 1}}
+      - {as: nima, see: {chores.windows.my_rating: 5}}
+      - {as: arash, see: {chores.windows.my_rating: 3}}
+      - {as: arash, do: rate, with: {chore: windows, value: 2}}
+      - {as: arash, see: {chores.windows.my_rating: 2}}
+
+  - id: CHORE-S27
+    title: A change waits across weeks, and does not wait for someone who left
+    covers: [CHORE-17]
+    start: trio
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: split, days: [sun]}, call: windows}
+      - {as: nima, do: answerChange, with: {change: windows, accept: true}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {chores.windows: absent, changes.windows.starts: "2027-01-09"}}
+      - {as: arash, do: leaveHouse}
+      - {as: sara, see: {changes.windows.state: accepted}}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {changes: {count: 0}, chores.windows.type: split, turns.windows@sun+2.state: planned}}
+
+  - id: CHORE-S28
+    title: An open change also needs a member who has become active since
+    covers: [CHORE-17]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: mina, do: acceptSplit}
+      - {as: sara, do: removeChore, with: {chore: trash}, call: no_trash}
+      - {as: nima, do: answerChange, with: {change: no_trash, accept: true}}
+      - {now: "sat+1 10:00"}
+      - {as: arash, do: answerChange, with: {change: no_trash, accept: true}}
+      - {as: mina, see: {changes.no_trash.needs_me: true}}
+      - {as: mina, do: answerChange, with: {change: no_trash, accept: true}}
+      - {as: mina, see: {changes.no_trash.state: accepted}}

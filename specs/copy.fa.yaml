@@ -1,0 +1,293 @@
+# Every Persian text in the app. {names} in braces are filled in.
+# Tone rules: docs/design/brand-book.md, section "Voice".
+common:
+  app: نوبتی
+  tagline: کارهای خونه، بی‌دعوا
+  wait: یه لحظه…
+  close: بستن
+  back: برگشت
+  save: ذخیره کن
+  undo: برگردون
+  offline: اینترنت قطعه. این آخرین چیزیه که داریم.
+  progress: قدم {n} از ۵
+  comma: "، "
+  and: " و "
+  date: "{weekday} {day} {month}"
+  percent: "{n}٪"
+  person_day: "{name}، {day}"
+  new_version: نسخه‌ی تازه آماده‌ست. یه بار صفحه رو تازه کن.
+days:
+  sat: شنبه
+  sun: یکشنبه
+  mon: دوشنبه
+  tue: سه‌شنبه
+  wed: چهارشنبه
+  thu: پنجشنبه
+  fri: جمعه
+months: [فروردین, اردیبهشت, خرداد, تیر, مرداد, شهریور, مهر, آبان, آذر, دی, بهمن, اسفند]
+start:
+  create: خونه‌مون رو بسازیم
+  demo: یه خونه‌ی نمونه ببینم
+  join_hint: هم‌خونه‌ت قبلاً ساخته؟ لینک دعوت رو ازش بگیر.
+  move_enter: کد داری؟ اینجا بزنش
+create:
+  title: خونه‌تون رو بسازین
+  house: اسم خونه
+  house_hint: مثلاً خونه‌ی سپیدار
+  name: اسم خودت
+  cat: اسم گربه‌ی خونه
+  cat_suggestions: [پشمک, ملوس, نخودی]
+  submit: بسازش
+join:
+  title: به {house} خوش اومدی
+  people: "{n} نفر اینجان"
+  name: اسم خودت
+  submit: من هم هستم
+  full: این خونه پره. هر خونه تا ۵ نفر جا داره.
+  bad_link: این لینک دیگه کار نمی‌کنه. یه لینک تازه از هم‌خونه‌ت بگیر.
+chores:
+  title: کارهای خونه
+  template: خونه‌تون چه جوریه؟
+  template_roommates: هم‌خونه‌ایم
+  template_couple: دو نفره‌ایم
+  eat_together: معمولاً با هم غذا می‌خورین؟
+  eat_yes: آره
+  eat_no: نه، هر کس جدا
+  continue: همین‌ها خوبه
+  add: کار جدید
+  your_opinion: نظرت چیه؟
+  waiting: منتظر بقیه
+  starts: از {date} شروع می‌شه
+  suggested_by: پیشنهاد {name}
+  settings: تنظیمات خونه
+chore:
+  add_title: کار جدید
+  edit_title: "{chore}"
+  name: اسم کار
+  icon: شکل
+  who: کی انجامش بده؟
+  daily: هر روز یک نفر
+  daily_hint: به ترتیب، روزی یک نفر
+  turn: نوبت همه
+  turn_hint: تا همه انجام ندادن، تکرار نمی‌شه
+  split: اپ تقسیم کنه
+  split_hint: هر هفته، منصفانه
+  own: هر کس مال خودش
+  own_hint: اپ کاری بهش نداره
+  days: چه روزهایی؟
+  times_a_week: هفته‌ای {n} بار
+  my_rating: چقدر ازش بدت میاد؟
+  for_everyone: این بار مال همه با من
+  for_everyone_done: ثبت شد. دمت گرم!
+  needs_all: این تغییر رو همه باید قبول کنن. اگه قبول کنن، از هفته‌ی بعد شروع می‌شه.
+  suggest: پیشنهادش بده
+  suggested: به بقیه گفتم. هر وقت همه قبول کنن، از هفته‌ی بعد شروع می‌شه.
+  remove: این کار رو برداریم
+change:
+  add: "{name} پیشنهاد داده «{chore}» اضافه بشه."
+  edit: "{name} پیشنهاد داده «{chore}» عوض بشه."
+  remove: "{name} پیشنهاد داده «{chore}» رو برداریم."
+  remove_member: "{name} پیشنهاد داده {member} دیگه توی این خونه نباشه."
+  remove_me: "{name} پیشنهاد داده از این خونه بری. بقیه باید نظر بدن."
+  starts: اگه همه قبول کنن، از {date} شروع می‌شه.
+  yes_so_far: "{names} قبول کردن"
+  yes_so_far_one: "{name} قبول کرد"
+  "yes": قبوله
+  "no": نه، ممنون
+  withdraw: پسش می‌گیرم
+invite:
+  title: هم‌خونه‌هات رو دعوت کن
+  text: این لینک رو براشون بفرست. فقط اسمشون رو می‌پرسیم.
+  share: لینک رو بفرست
+  copied: کپی شد
+  everyone: همه اومدن
+guess:
+  title: چقدر کار خونه با توئه؟
+  text: فقط یه حدس بزن. درست و غلط نداره.
+  private: بقیه فقط جمع حدس‌ها رو می‌بینن
+  shared: جمع حدس‌هاتون رو با هم می‌بینین
+  none: هیچ‌کدوم
+  all: همه‌ش
+  submit: حدسم همینه
+total:
+  label: جمع حدس‌های شما {n} نفر
+  over: یه خونه که بیشتر از ۱۰۰٪ کار نداره!
+  over_text: پس هر کدومتون کارهایی می‌کنین که بقیه نمی‌بینن. از این به بعد، هیچ‌کدوم گم نمی‌شه.
+  under: انگار یه‌کم کار هست که هنوز کسی ندیده.
+  under_text: با هم پیداش می‌کنیم.
+  submit: بریم منصفانه تقسیم کنیم
+rate:
+  title: چقدر از این کار بدت میاد؟
+  private: فقط خودت این رو می‌بینی
+  value: "{n}"
+  easy: برام راحته
+  hate: ازش بدم میاد
+  next: کار بعدی
+  finish: تموم شد
+wait:
+  title: کار تو تموم شد
+  text: بقیه که تموم کنن، پیشنهادم رو نشون می‌دم.
+  finished: "{names} تموم کردن"
+  finished_one: "{name} تموم کرد"
+  arriving: همه که قبول کنن، از هفته‌ی بعد تو هم هستی.
+agree:
+  title: این پیشنهاد منه
+  text: اگه دوست ندارین، عوضش کنین.
+  move_in: از هفته‌ی بعد، با {name}
+  move_in_me: از هفته‌ی بعد، با هم
+  not_split: این‌ها تقسیم نمی‌خوان
+  why: چرا این‌جوری تقسیم شد؟
+  why_text: امتیازهای همه رو کنار هم گذاشتم و کاری کردم که به هیچ‌کس زیاد سخت نگذره.
+  accepted: "{names} قبول کردن"
+  accepted_one: "{name} قبول کرد"
+  accept: قبوله
+  accepted_by_me: قبول کردی. بقیه هم که قبول کنن، شروع می‌کنیم.
+  swap: عوض کنیم
+  swap_title: کدوم دو تا کار عوض بشن؟
+  swap_first: این کار
+  swap_second: با این کار
+  swap_submit: عوضشون کن
+  changed: تقسیم عوض شد. یه نگاه دیگه بندازین.
+tabs:
+  week: این هفته
+  house: خونه‌ی ما
+  chores: کارها
+  needs_you: یه چیزی منتظر نظر توئه
+week:
+  your_turn_today: "{name} جان، امروز نوبت توئه"
+  your_turn_tonight: "{name} جان، امشب نوبت توئه"
+  reminder: "{chore} هنوز منتظره. بعدش بیا پیشم."
+  done: انجام شد
+  cant: امروز نمی‌تونم
+  done_thanks: دمت گرم!
+  asked: از بقیه پرسیدم. اگه کسی نتونه، می‌ذارمش برای فردا.
+  open_title: "{chore} از {day} هنوز بازه"
+  open_text: امروز انجامش می‌دی یا یه کارت می‌کشی؟
+  do_late: انجامش دادم
+  draw_card: یه کارت بکشم
+  your_card: "کارت تو: {card}"
+  card_done: کارتم رو انجام دادم
+  offer_title: این کار امروز دنبال یه نفر می‌گرده
+  take: من برش می‌دارم
+  nothing: امروز کاری نداری. برو یه چایی بخور.
+  rest: بقیه‌ی هفته
+  state_done: انجام شد
+  state_open: هنوز بازه
+  state_offered: کی برش می‌داره؟
+  done_by: "{name}، {day} ساعت {time}"
+  thank: دمت گرم
+  thanked: گفتی دمت گرم
+cant:
+  title: امروز نمی‌تونی؟
+  text: اشکالی نداره. از بقیه می‌پرسم.
+  ask: از بقیه بپرس
+  never_mind: خودم انجام می‌دم
+cards:
+  title: یکی رو انتخاب کن
+  text: کارتت رو فقط خودت می‌بینی.
+  face_down: کارت {n}
+  default: [دسر جمعه با تو, چای عصر با تو, یه نوبت ظرف اضافه, صبحونه‌ی جمعه با تو, انتخاب فیلم با بقیه, یه بغل نون تازه]
+room:
+  left: "{n} کار دیگه تا {item}"
+  numbers: "{n} از ۱۶"
+  complete: خونه‌تون کامله!
+  paused: وسیله‌های بعدی با نوبتی پلاس میان.
+  choose: وسیله‌ی بعدی رو انتخاب کن
+  chooser: این بار {name} انتخاب می‌کنه
+  needs_plus: با نوبتی پلاس
+  needs_shelf: بعد از طاقچه
+  description: "اتاق خونه با گربه. وسیله‌ها: {items}"
+  description_empty: اتاق خونه با گربه. هنوز وسیله‌ای نیومده.
+  rug: فرش
+  shelf: طاقچه
+  lamp: چراغ
+  plant: گلدون
+  frame: قاب عکس
+  samovar: سماور
+  tea: استکان چای
+recap:
+  title: هفته‌ای که گذشت
+  done: با هم {n} تا کار انجام دادین.
+  done_zero: هفته‌ی آرومی بود.
+  none: آخر این هفته، اینجا می‌بینین با هم چی کار کردین.
+  rescue: یه نوبت {name} رو نجات داد
+  for_everyone: "{chore} رو برای همه انجام داد"
+  did_chore: "{chore} رو به عهده گرفت"
+  did_daily: "{chore} رو سر نوبتش انجام داد"
+  thank: دمت گرم
+news:
+  item_arrived: "{item} رسید! بیا ببین کجا گذاشتمش."
+  turn_taken: "{name} این بار {chore} رو برداشت."
+  swap_back: "به جاش، {day} {chore} با توئه، نه با {name}."
+  turn_moved: این بار کسی نمی‌تونست. {chore} رو گذاشتم برای فردا.
+  thanks_turn: "{name} برای {chore} گفت دمت گرم."
+  thanks_week: "{name} برای هفته‌ی پیش گفت دمت گرم."
+  add_accepted: همه قبول کردن. «{chore}» از هفته‌ی بعد اضافه می‌شه.
+  edit_accepted: همه قبول کردن. «{chore}» از هفته‌ی بعد عوض می‌شه.
+  remove_accepted: همه قبول کردن. از هفته‌ی بعد «{chore}» دیگه توی لیست نیست.
+  change_declined: پیشنهاد «{chore}» این بار قبول نشد.
+  removal_declined: پیشنهاد درباره‌ی {name} قبول نشد.
+  member_joined: "{name} اومد توی خونه."
+  member_left: "{name} از خونه رفت. از هفته‌ی بعد کارها رو دوباره تقسیم می‌کنم."
+  own_twice: "{chore} دو هفته‌ست با یه نفره. می‌خواین نوبتی بشه؟"
+  trial_ending: تا {date} همه‌چیز بازه. بعدش هم تقسیم کارها رایگان می‌مونه.
+settings:
+  title: تنظیمات خونه
+  house: اسم خونه
+  cat: اسم گربه
+  my_name: اسم خودت
+  invite: لینک دعوت
+  new_invite: لینک تازه بساز
+  move: باز کردن روی یه گوشی دیگه
+  move_text: این کد رو تا ۱۰ دقیقه‌ی دیگه توی گوشی دیگه‌ت بزن.
+  cards: کارت‌های جبران
+  plan: نوبتی پلاس
+  balance_balanced: کارهای این چند هفته متعادله.
+  balance_uneven: کارهای این چند هفته یه‌کم نامتعادله. هفته‌ی بعد درستش می‌کنم.
+  balance_mine: سهم تو {n}٪ یه سهم برابره. این رو فقط خودت می‌بینی.
+  remove_member: جدا کردن یه هم‌خونه
+  remove_confirm: این پیشنهاد رو بقیه هم باید قبول کنن. بفرستمش؟
+  remove_submit: آره، بفرستش
+  leave: از این خونه می‌رم
+  leave_confirm: نوبت‌هات آزاد می‌شه و امتیازهات پاک می‌شه. مطمئنی می‌خوای بری؟
+  leave_submit: آره، می‌رم
+plan:
+  title: نوبتی پلاس
+  trial: تا {date} همه‌چیز بازه.
+  free: تقسیم منصفانه همیشه رایگانه.
+  plus: نوبتی پلاس تا {date} فعاله.
+  includes: کارهای بیشتر از ۶ تا، کارت‌های خودتون و همه‌ی وسیله‌های خونه
+  month: یک ماه، ۹۹٬۰۰۰ تومان
+  season: سه ماه، ۲۴۹٬۰۰۰ تومان
+  whole_house: یه پرداخت برای کل خونه
+  buy: می‌خوامش
+  free_for_now: فعلاً رایگانه! همه‌چیز رو براتون باز کردم.
+demo:
+  label: خونه‌ی نمونه
+  act_as: الان {name} هستی
+  next_day: فردا
+  next_week: هفته‌ی بعد
+  restart_story: از اول
+  restart_running: وسط هفته‌ی ششم
+  leave: خونه‌ی خودمون رو بسازیم
+error:
+  bad_input: این رو یه نگاه دیگه بنداز.
+  bad_link: این لینک یا کد دیگه کار نمی‌کنه.
+  busy: یه تغییر دیگه هنوز تموم نشده. بعدش دوباره امتحان کن.
+  house_full: این خونه پره.
+  limit: دیگه جا نداره. اول یکی رو بردار.
+  name_taken: این اسم رو یکی دیگه داره. یه‌کم فرقش بده.
+  need_chore: حداقل یه کار لازمه که نوبتی باشه.
+  need_two: حداقل دو نفر لازمه.
+  needs_plus: این با نوبتی پلاس باز می‌شه.
+  not_found: این دیگه اینجا نیست.
+  not_in_demo: این فقط توی خونه‌ی نمونه کار می‌کنه.
+  not_member: این گوشی هنوز توی خونه‌ای نیست.
+  not_possible: الان نمی‌شه. صفحه رو تازه کردم.
+  not_yours: این نوبت یکی دیگه‌ست.
+  slow_down: چند بار پشت هم اشتباه شد. ده دقیقه‌ی دیگه امتحان کن.
+  too_early: هنوز روزش نرسیده.
+  connection: اینترنت قطعه. وصل شدی، دوباره امتحان کن.
+  form_house: برای خونه یه اسم بذار.
+  form_name: اسمت رو بنویس.
+  form_chore: اسم کار رو بنویس.

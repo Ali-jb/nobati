@@ -1,0 +1,230 @@
+# The shared room, thanks, the recap and news: rules/07-game.md.
+#
+# In news and recap values, an item is its key (rug), and a person or a chore is its name as text.
+# trio makes 15 turns a week, so trio_week2 begins with the bar at 15 and an empty room.
+area: game
+scenarios:
+  # The room
+  - id: GAME-S01
+    title: Every kind of turn moves the bar by one, late ones too, and undoing moves it back
+    covers: [GAME-1]
+    start: trio
+    steps:
+      - {now: "thu 19:00"}
+      - {as: arash, do: markDone, with: {turn: dishes@thu}}
+      - {as: arash, do: markDone, with: {turn: toilet@thu}}
+      - {as: arash, do: markDone, with: {turn: trash@wed}}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, see: {room.bar: 4, room.goal: 16}}
+      - {as: arash, do: undoDone, with: {turn: toilet@thu}}
+      - {as: nima, see: {room.bar: 3}}
+
+  - id: GAME-S02
+    title: The sixteenth turn brings the item and tells everyone, and undoing it does not take the item back
+    covers: [GAME-1, GAME-2, GAME-3, GAME-5]
+    start: trio_week2
+    steps:
+      - {as: sara, see: {room.items: [], room.next: rug, room.bar: 15}}
+      - {as: nima, do: markDone, with: {turn: dishes@sat+1}}
+      - {as: sara, see: {room.items: [rug], room.next: shelf, room.bar: 0, news.0.key: item_arrived, news.0.values.item: rug}}
+      - {as: nima, see: {news.0.key: item_arrived}}
+      - {as: arash, see: {news.0.key: item_arrived}}
+      - {as: nima, do: undoDone, with: {turn: dishes@sat+1}}
+      - {as: sara, see: {turns.dishes@sat+1.state: today, room.items: [rug], room.bar: 0}}
+
+  - id: GAME-S03
+    title: One person chooses each item and may change it, then the next person's turn comes
+    covers: [GAME-4]
+    start: trio_week2
+    steps:
+      - {as: nima, see: {room.next: rug, room.chooser: sara}}
+      - {as: sara, do: chooseItem, with: {item: plant}}
+      - {as: sara, do: chooseItem, with: {item: lamp}}
+      - {as: nima, do: chooseItem, with: {item: shelf}, fails: not_yours}
+      - {as: nima, do: markDone, with: {turn: dishes@sat+1}}
+      - {as: sara, see: {room.items: [lamp], room.next: rug, room.chooser: nima}}
+      - {as: sara, do: chooseItem, with: {item: plant}, fails: not_yours}
+      - {as: nima, do: chooseItem, with: {item: lamp}, fails: not_possible}
+
+  - id: GAME-S04
+    title: The tea glass has to wait for the shelf
+    covers: [GAME-3, GAME-4]
+    start: trio_week2
+    steps:
+      - {as: sara, do: chooseItem, with: {item: tea}, fails: not_possible}
+      - {as: sara, do: chooseItem, with: {item: shelf}}
+      - {as: nima, do: markDone, with: {turn: dishes@sat+1}}
+      - {as: nima, do: chooseItem, with: {item: tea}}
+      - {as: sara, see: {room.items: [shelf], room.next: tea}}
+
+  - id: GAME-S05
+    title: Two weeks without work take nothing from the room or the bar
+    covers: [GAME-5]
+    start: trio_week2
+    steps:
+      - {as: nima, do: markDone, with: {turn: dishes@sat+1}}
+      - {as: arash, do: markDone, with: {turn: trash@sat+1}}
+      - {now: "sat+3 10:00"}
+      - {as: sara, see: {room.items: [rug], room.bar: 1}}
+
+  - id: GAME-S06
+    title: After the seventh item the room is complete and the bar stands still
+    covers: [GAME-3, GAME-6]
+    start: trio
+    steps:
+      - {as: sara, do: buyPlus, with: {period: month}}
+      # 120 turns. The seventh item comes with turn 112, on Tuesday of week 8.
+      - {play: "fri+7"}
+      - as: sara
+        see:
+          room.items: [rug, shelf, lamp, plant, frame, samovar, tea]
+          room.complete: true
+          room.next: null
+          room.chooser: null
+          room.bar: 0
+
+  # Thanks
+  - id: GAME-S07
+    title: Only the person thanked hears it, and only done work of someone else can be thanked
+    covers: [GAME-7, GAME-8]
+    start: trio
+    steps:
+      - {now: "sat 19:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {as: sara, do: sendThanks, with: {turn: dishes@sat}, fails: bad_input}
+      - {as: sara, do: sendThanks, with: {turn: trash@sat}, fails: not_possible}
+      - {as: nima, do: sendThanks, with: {turn: dishes@sat}}
+      - {as: sara, see: {news.0.key: thanks_turn, news.0.values.name: نیما, news.0.values.chore: ظرف‌ها}}
+      - {as: arash, nowhere: [thanks_turn]}
+      - {as: nima, nowhere: [thanks_turn]}
+
+  - id: GAME-S08
+    title: A turn can be thanked in the week in which it was done, and not later
+    covers: [GAME-7]
+    start: trio
+    steps:
+      - {play: "thu"}
+      - {now: "fri 19:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@fri}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: nima, do: sendThanks, with: {turn: dishes@fri}, fails: not_possible}
+      - {as: nima, do: sendThanks, with: {turn: vacuuming@fri}}
+      - {as: sara, see: {news.0.key: thanks_turn, news.0.values.chore: جاروبرقی}}
+
+  - id: GAME-S09
+    title: A line in the recap can be thanked once by each of the others
+    covers: [GAME-7, GAME-8]
+    start: trio_week2
+    steps:
+      - {now: "sun+1 10:00"}
+      - {as: sara, see: {recap.lines.sara.can_thank: false, recap.lines.nima.can_thank: true}}
+      - {as: sara, do: sendThanks, with: {recap_member: sara}, fails: bad_input}
+      - {as: sara, do: sendThanks, with: {recap_member: nima}}
+      - {as: sara, see: {recap.lines.nima.can_thank: false}}
+      - {as: arash, do: sendThanks, with: {recap_member: nima}}
+      - {as: nima, see: {news: {count: 2}, news.0.key: thanks_week, news.0.values.name: آرش, news.1.values.name: سارا}}
+
+  # The recap
+  - id: GAME-S10
+    title: The recap shows the week before, from Saturday at four to the next Saturday at four
+    covers: [GAME-9, BASE-2]
+    start: trio
+    steps:
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {now: "sat+1 03:59"}
+      - {as: nima, see: {recap: null, time.week_start: "2026-12-26", turns.dishes@sat+1: absent}}
+      - {now: "sat+1 04:00"}
+      - {as: nima, see: {recap.week_start: "2026-12-26", recap.done: 1, time.week_start: "2027-01-02", turns.dishes@sat+1.state: today}}
+      - {now: "sat+2 03:59"}
+      - {as: nima, see: {recap.week_start: "2026-12-26", recap.done: 1}}
+      - {now: "sat+2 04:00"}
+      - {as: nima, see: {recap.week_start: "2027-01-02", recap.done: 0}}
+
+  - id: GAME-S11
+    title: Helping comes before doing it for everyone, and that before one's own chores
+    covers: [GAME-10]
+    start: trio
+    steps:
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {now: "mon 10:00"}
+      - {as: arash, do: cantToday, with: {turn: trash@mon}}
+      - {as: nima, do: takeTurn, with: {turn: trash@mon}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - as: arash
+        see:
+          recap.lines: {count: 3}
+          recap.lines.sara.key: for_everyone
+          recap.lines.sara.values.chore: اتو
+          recap.lines.nima.key: rescue
+          recap.lines.nima.values.name: آرش
+          recap.lines.arash.key: did_chore
+          recap.lines.arash.values.chore: سرویس بهداشتی
+
+  - id: GAME-S12
+    title: A "turn" chore is named before a "split" chore that stands above it in the list
+    covers: [GAME-10]
+    start: trio_draft
+    steps:
+      # Sara gets vacuuming (split) and dusting, which now is everyone's turn.
+      - {as: sara, do: editChore, with: {chore: dusting, type: turn, days: [fri]}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: nima, see: {recap.lines.sara.key: did_chore, recap.lines.sara.values.chore: گردگیری}}
+
+  - id: GAME-S13
+    title: Someone who only did the dishes has a line too
+    covers: [GAME-10]
+    start: trio
+    steps:
+      - {play: "thu"}
+      - {now: "sat+1 10:00"}
+      - {as: nima, see: {recap.lines.sara.key: did_daily, recap.lines.sara.values.chore: ظرف‌ها, recap.lines.nima.key: did_chore, recap.lines.nima.values.chore: خرید}}
+
+  - id: GAME-S14
+    title: When one person did nothing, nobody gets a line
+    covers: [GAME-11]
+    start: trio
+    steps:
+      - {now: "sun 19:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {as: nima, do: markDone, with: {turn: dishes@sun}}
+      - {now: "sat+1 10:00"}
+      - {as: arash, see: {recap.done: 2, recap.lines: []}}
+
+  - id: GAME-S15
+    title: Late work counts in the recap only before the week ends
+    covers: [GAME-12]
+    start: trio
+    steps:
+      - {now: "sun 10:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {recap.done: 1, room.bar: 1}}
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: sara, see: {recap.done: 1, room.bar: 2}}
+      - {now: "sat+2 10:00"}
+      - {as: sara, see: {recap.done: 0}}
+
+  # News
+  - id: GAME-S16
+    title: News is newest first, closing one leaves the rest, and after seven days it is gone
+    covers: [GAME-14]
+    start: trio
+    steps:
+      - {now: "sat 19:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {as: nima, do: sendThanks, with: {turn: dishes@sat}}
+      - {now: "sat 21:00"}
+      - {as: arash, do: sendThanks, with: {turn: dishes@sat}}
+      - {as: sara, see: {news.0.values.name: آرش, news.1.values.name: نیما}}
+      - {as: sara, do: seenNews, with: {news: news.0.id}}
+      - {as: sara, see: {news.0.key: thanks_turn, news.0.values.name: نیما}}
+      - {now: "sat+1 18:00"}
+      - {as: sara, see: {news.0.key: thanks_turn}}
+      - {now: "sat+1 20:00"}
+      - {as: sara, nowhere: [thanks_turn]}

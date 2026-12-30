@@ -1,0 +1,496 @@
+# The week: the rules of rules/06-week.md.
+#
+# Who has which chore in week 1 is at the top of starts.yaml. When nobody moves or swaps
+# anything, dishes go on like this:
+#   week 2: sat nima, sun arash, mon sara, tue nima, wed arash, thu sara, fri nima
+#   week 3: sat arash, sun sara, mon nima, and so on
+# Values of news are texts, so people appear there with their written name.
+area: week
+scenarios:
+  # Turns
+  - id: WEEK-S01
+    title: A house that starts on Monday has no turns for Saturday and Sunday
+    covers: [WEEK-1, WEEK-2]
+    start: trio_draft
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - as: sara
+        see:
+          turns.dishes@sun: absent
+          turns.trash@sat: absent
+          turns.trash@mon.state: today
+          turns.trash@wed.state: planned
+          turns.dishes@mon.owner: sara
+          turns.dishes@tue.owner: nima
+
+  - id: WEEK-S02
+    title: The turns of a new week appear on Saturday at four in the morning, one for each day of each chore
+    covers: [WEEK-1, WEEK-3]
+    start: trio
+    steps:
+      - {play: "fri"}
+      - {as: sara, see: {turns.toilet@thu+1: absent, turns.dishes@fri.state: done}}
+      - {now: "sat+1 04:00"}
+      # 7 dishes, 3 trash, and one each of toilet, vacuuming, groceries, kitchen and dusting.
+      # Ironing has none, and the finished turns of week 1 are gone.
+      - {as: sara, see: {turns: {count: 15}, turns.toilet@thu+1.state: planned, turns.dishes@fri: absent}}
+
+  - id: WEEK-S03
+    title: Dishes go to the next person every day, and the order runs on into the next week
+    covers: [WEEK-2]
+    start: trio
+    steps:
+      - {as: sara, see: {turns.dishes@sat.owner: sara, turns.dishes@sun.owner: nima, turns.dishes@mon.owner: arash, turns.dishes@tue.owner: sara, turns.dishes@fri.owner: sara}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.dishes@sat+1.owner: nima, turns.dishes@sun+1.owner: arash, turns.dishes@fri+1.owner: nima}}
+
+  - id: WEEK-S04
+    title: The second daily chore starts with the second member
+    covers: [WEEK-2]
+    start: trio_draft
+    steps:
+      - {as: sara, do: addChore, with: {name: آشپزی, icon: cooking, type: daily, days: [sat, sun, mon, tue, wed, thu, fri]}, call: cooking}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: sara, see: {turns.dishes@sat.owner: sara, turns.cooking@sat.owner: nima, turns.cooking@sun.owner: arash, turns.cooking@mon.owner: sara}}
+
+  - id: WEEK-S05
+    title: When someone leaves, dishes go on with the next person after the last one
+    covers: [WEEK-2]
+    start: trio
+    steps:
+      - {now: "fri 12:00"}
+      - {as: nima, do: leaveHouse}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.dishes@sat+1.owner: arash, turns.dishes@sun+1.owner: sara}}
+
+  - id: WEEK-S06
+    title: Turns are sorted by day, and on the same day by chore order
+    covers: [WEEK-3]
+    start: trio
+    steps:
+      - as: nima
+        see:
+          turns.0.id: dishes@sat
+          turns.1.id: trash@sat
+          turns.2.id: dishes@sun
+          turns.7.id: dishes@wed
+          turns.8.id: trash@wed
+          turns.9.id: kitchen@wed
+          turns.0.state: today
+          turns.2.state: planned
+          turns.2.owner: nima
+
+  # Doing it
+  - id: WEEK-S07
+    title: Only the owner can mark a turn done, and everyone sees who did it and when
+    covers: [WEEK-4, WEEK-6]
+    start: trio
+    steps:
+      - {now: "mon 19:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@mon}, fails: not_yours}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {as: sara, see: {turns.dishes@mon.state: done, turns.dishes@mon.done_by: arash, turns.dishes@mon.done_at: "2026-12-28T19:00"}}
+
+  - id: WEEK-S08
+    title: A turn can be marked done from four in the morning of its day, not before
+    covers: [WEEK-5]
+    start: trio
+    steps:
+      - {now: "mon 03:59"}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}, fails: too_early}
+      - {now: "mon 04:00"}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.state: done}}
+
+  - id: WEEK-S09
+    title: A turn done two days late looks like any other
+    covers: [WEEK-4, WEEK-6]
+    start: trio
+    steps:
+      - {now: "wed 10:00"}
+      - {as: nima, do: markDone, with: {turn: dishes@mon}, fails: not_yours}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {as: nima, see: {turns.dishes@mon.state: done, turns.dishes@mon.owner: arash, turns.dishes@mon.done_by: arash, turns.dishes@mon.done_at: "2026-12-30T10:00"}}
+
+  - id: WEEK-S10
+    title: Someone who said "I can't today" can still do it
+    covers: [WEEK-4]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {as: nima, do: markDone, with: {turn: groceries@tue}}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}, fails: not_possible}
+      - {as: sara, see: {turns.groceries@tue.state: done, turns.groceries@tue.done_by: nima}}
+
+  - id: WEEK-S11
+    title: Only the person who marked it can take it back, until the house day ends
+    covers: [WEEK-7]
+    start: trio
+    steps:
+      - {now: "mon 19:00"}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {as: arash, do: markDone, with: {turn: trash@mon}}
+      - {as: sara, do: undoDone, with: {turn: dishes@mon}, fails: not_yours}
+      - {now: "tue 03:59"}
+      - {as: arash, do: undoDone, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.state: today, turns.dishes@mon.done_by: null, turns.dishes@mon.done_at: null, room.bar: 1}}
+      - {now: "tue 04:00"}
+      - {as: arash, do: undoDone, with: {turn: trash@mon}, fails: not_possible}
+
+  - id: WEEK-S12
+    title: Late work can be taken back on the day it was marked, and is open again
+    covers: [WEEK-7]
+    start: trio
+    steps:
+      - {now: "wed 10:00"}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {now: "thu 03:59"}
+      - {as: arash, do: undoDone, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.state: open, turns.dishes@mon.mine: true, room.bar: 0}}
+      - {as: sara, see: {turns.dishes@mon.state: open, turns.dishes@mon.owner: null, turns.dishes@mon.done_by: null}}
+
+  # "I can't today"
+  - id: WEEK-S13
+    title: The others see that a chore needs someone, but not whose it is
+    covers: [WEEK-8]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {as: nima, see: {turns.groceries@tue.state: offered, turns.groceries@tue.mine: true}}
+      - {as: sara, see: {turns.groceries@tue.state: offered, turns.groceries@tue.owner: null, turns.groceries@tue.mine: false, turns.groceries@tue.can: {has: takeTurn}}}
+
+  - id: WEEK-S14
+    title: "\"I can't today\" is only for my own turn, today, and not done yet"
+    covers: [WEEK-8]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: sara, do: cantToday, with: {turn: groceries@tue}, fails: not_yours}
+      - {as: nima, do: cantToday, with: {turn: kitchen@wed}, fails: not_possible}
+      - {as: arash, do: cantToday, with: {turn: dishes@mon}, fails: not_possible}
+      - {as: nima, do: markDone, with: {turn: groceries@tue}}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}, fails: not_possible}
+
+  - id: WEEK-S15
+    title: Whoever takes the turn becomes its owner, and only the first owner gets news with their name
+    covers: [WEEK-9]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}}
+      - {as: sara, see: {turns.groceries@tue.owner: sara, turns.groceries@tue.mine: true, turns.groceries@tue.state: today}}
+      - {as: nima, see: {turns.groceries@tue.owner: sara, news.0.key: turn_taken, news.0.values.name: سارا, news.0.values.chore: خرید}}
+      - {as: arash, nowhere: [turn_taken]}
+
+  - id: WEEK-S16
+    title: Only an offered turn can be taken, by someone else, and only once
+    covers: [WEEK-9]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}, fails: not_possible}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {as: nima, do: takeTurn, with: {turn: groceries@tue}, fails: not_possible}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}}
+      - {as: arash, do: takeTurn, with: {turn: groceries@tue}, fails: not_possible}
+      - {as: arash, see: {turns.groceries@tue.owner: sara}}
+
+  - id: WEEK-S17
+    title: A turn can be taken until the last minute of the day, and then belongs to the helper for good
+    covers: [WEEK-8, WEEK-9, WEEK-16]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {now: "wed 03:59"}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}}
+      - {as: sara, do: cantToday, with: {turn: groceries@tue}, fails: not_possible}
+      - {now: "wed 04:00"}
+      - {as: sara, see: {turns.groceries@tue.state: open, turns.groceries@tue.mine: true}}
+      - {as: nima, see: {turns.groceries@tue.state: open, turns.groceries@tue.mine: false}}
+
+  - id: WEEK-S18
+    title: A turn nobody took moves to the next day, once, and stays with its owner
+    covers: [WEEK-12, WEEK-8, WEEK-9]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {now: "wed 04:00"}
+      - {as: sara, see: {turns.groceries@tue.state: today, turns.groceries@tue.date: "2026-12-30", turns.groceries@tue.owner: nima}}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}, fails: not_possible}
+      - {as: nima, see: {news.0.key: turn_moved, news.0.values.chore: خرید}}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}, fails: not_possible}
+      - {now: "thu 04:00"}
+      - {as: sara, see: {turns.groceries@tue.state: open, turns.groceries@tue.owner: null}}
+
+  - id: WEEK-S19
+    title: A turn moved from Friday to Saturday is seen in the new week, next to the open ones of the old week
+    covers: [WEEK-12, WEEK-3]
+    start: trio
+    steps:
+      - {now: "fri 12:00"}
+      - {as: sara, do: cantToday, with: {turn: vacuuming@fri}}
+      - {now: "sat+1 10:00"}
+      - as: nima
+        see:
+          turns.vacuuming@fri.state: today
+          turns.vacuuming@fri.date: "2027-01-02"
+          turns.vacuuming@fri.owner: sara
+          turns.vacuuming@fri+1.state: planned
+          turns.dusting@fri.state: open
+      - {as: sara, do: markDone, with: {turn: vacuuming@fri}}
+      - {as: nima, see: {room.bar: 1}}
+
+  - id: WEEK-S20
+    title: Taking a dishes turn is a swap for the helper's next one
+    covers: [WEEK-10]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: arash, do: cantToday, with: {turn: dishes@mon}}
+      - {as: sara, do: takeTurn, with: {turn: dishes@mon}}
+      - {as: nima, see: {turns.dishes@mon.owner: sara, turns.dishes@tue.owner: arash, turns.dishes@wed.owner: nima, turns.dishes@thu.owner: arash, turns.dishes@fri.owner: sara}}
+      # Two pieces of news at the same moment: who took it, and which turn is mine instead.
+      - {as: arash, see: {news.0.key: turn_taken, news.1.key: swap_back}}
+
+  - id: WEEK-S21
+    title: A swap reaches into the next week when the helper's next turn is there
+    covers: [WEEK-10, WEEK-2]
+    start: trio
+    steps:
+      - {now: "fri 12:00"}
+      - {as: sara, do: cantToday, with: {turn: dishes@fri}}
+      - {as: arash, do: takeTurn, with: {turn: dishes@fri}}
+      - {now: "sat+1 10:00"}
+      # Without the swap, Sunday would be Arash's. The days after it do not change.
+      - {as: nima, see: {turns.dishes@sat+1.owner: nima, turns.dishes@sun+1.owner: sara, turns.dishes@mon+1.owner: sara, turns.dishes@tue+1.owner: nima, turns.dishes@wed+1.owner: arash}}
+
+  - id: WEEK-S22
+    title: A swap is forgotten when one of the two leaves before it
+    covers: [WEEK-10]
+    start: trio
+    steps:
+      - {now: "fri 12:00"}
+      - {as: sara, do: cantToday, with: {turn: dishes@fri}}
+      - {as: arash, do: takeTurn, with: {turn: dishes@fri}}
+      - {as: sara, do: leaveHouse}
+      - {now: "sat+1 10:00"}
+      - {as: nima, see: {turns.dishes@sat+1.owner: nima, turns.dishes@sun+1.owner: arash}}
+
+  # Doing an "each their own" chore for everyone
+  - id: WEEK-S23
+    title: Ironing for everyone makes a done turn, works once a week for the whole house, and can be taken back
+    covers: [WEEK-13]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, do: doForEveryone, with: {chore: dishes}, fails: bad_input}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, see: {turns.ironing@mon.state: done, turns.ironing@mon.done_by: sara, turns.ironing@mon.for_everyone: true, room.bar: 1}}
+      - {as: arash, do: doForEveryone, with: {chore: ironing}, fails: not_possible}
+      - {as: sara, do: undoDone, with: {turn: ironing@mon}}
+      - {as: nima, see: {turns.ironing@mon: absent, room.bar: 0}}
+      - {as: arash, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, see: {turns.ironing@mon.done_by: arash}}
+
+  - id: WEEK-S24
+    title: Ironing for everyone is possible again when the new week starts
+    covers: [WEEK-13]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {now: "sat+1 03:59"}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}, fails: not_possible}
+      - {now: "sat+1 04:00"}
+      - {as: arash, do: doForEveryone, with: {chore: ironing}}
+      - {as: sara, see: {turns.ironing@sat+1.done_by: arash}}
+
+  - id: WEEK-S25
+    title: When one person irons for everyone two weeks in a row, everyone is asked about it and nobody is named
+    covers: [WEEK-14]
+    start: trio
+    steps:
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, nowhere: [own_twice]}
+      - {now: "tue+1 10:00"}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {as: sara, see: {news.0.key: own_twice}}
+      - {as: nima, see: {news.0.key: own_twice, news.0.values: {chore: اتو}}}
+      - {as: arash, see: {news.0.key: own_twice, news.0.values: {chore: اتو}}}
+
+  - id: WEEK-S26
+    title: Nobody is asked when the weeks are not in a row or the person is not the same
+    covers: [WEEK-14]
+    start: trio
+    steps:
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {now: "sat+1 10:00"}
+      - {as: arash, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, nowhere: [own_twice]}
+      - {now: "sat+2 10:00"}
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, nowhere: [own_twice]}
+
+  # Reminders and unfinished turns
+  - id: WEEK-S27
+    title: The cat reminds me from eight in the evening until the day ends, and only me
+    covers: [WEEK-15]
+    start: trio
+    steps:
+      - {now: "mon 19:59"}
+      - {as: arash, see: {reminder: []}}
+      - {now: "mon 20:00"}
+      - {as: arash, see: {reminder: [dishes@mon, trash@mon]}}
+      - {as: sara, see: {reminder: []}}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {now: "tue 03:59"}
+      - {as: arash, see: {reminder: [trash@mon]}}
+      - {now: "tue 04:00"}
+      - {as: arash, see: {reminder: []}}
+
+  - id: WEEK-S28
+    title: The cat reminds nobody about a turn that was given away or taken over
+    covers: [WEEK-15]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: nima, do: cantToday, with: {turn: groceries@tue}}
+      - {as: sara, do: takeTurn, with: {turn: groceries@tue}}
+      - {now: "tue 20:00"}
+      - {as: sara, see: {reminder: [dishes@tue]}}
+      - {as: nima, see: {reminder: []}}
+
+  - id: WEEK-S29
+    title: At four in the morning an unfinished turn becomes open, and only its owner sees whose it is
+    covers: [WEEK-16]
+    start: trio
+    steps:
+      - {now: "tue 03:59"}
+      - {as: nima, see: {turns.dishes@mon.state: today, turns.dishes@mon.owner: arash}}
+      - {now: "tue 04:00"}
+      - {as: nima, see: {turns.dishes@mon.state: open, turns.dishes@mon.date: "2026-12-28", turns.dishes@mon.owner: null, turns.dishes@mon.mine: false}}
+      - {as: arash, see: {turns.dishes@mon.state: open, turns.dishes@mon.mine: true, turns.dishes@mon.can: {has: drawCard}}}
+
+  - id: WEEK-S30
+    title: Three days after it became open, a turn disappears and leaves no trace
+    covers: [WEEK-17]
+    start: trio
+    steps:
+      - {now: "sun 10:00"}
+      - {play: "tue"}
+      - {as: sara, see: {turns.dishes@sat.state: open}}
+      - {now: "wed 04:00"}
+      - {as: sara, nowhere: [open, missed, dishes@sat]}
+      - {as: arash, nowhere: [open, missed, trash@sat]}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}, fails: not_found}
+
+  # Make-up cards
+  - id: WEEK-S31
+    title: The owner of an open turn can draw one card
+    covers: [WEEK-18]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: sara, do: drawCard, with: {turn: dishes@tue}, fails: not_possible}
+      - {as: sara, do: drawCard, with: {turn: dishes@mon}, fails: not_yours}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.state: open, turns.dishes@mon.card: {one_of: [دسر جمعه با تو, چای عصر با تو, یه نوبت ظرف اضافه, صبحونه‌ی جمعه با تو, انتخاب فیلم با بقیه, یه بغل نون تازه]}}}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}, fails: not_possible}
+
+  - id: WEEK-S32
+    title: Only the owner sees the card, and the turn stays for seven days from the draw
+    covers: [WEEK-19]
+    start: trio
+    steps:
+      - {now: "thu 20:00"}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}}
+      # Without the card it would disappear on Friday at 04:00.
+      - {now: "thu+1 19:59"}
+      - {as: arash, see: {turns.dishes@mon.state: open, turns.dishes@mon.card: {not: null}}}
+      - {as: sara, see: {turns.dishes@mon.state: open, turns.dishes@mon.owner: null, turns.dishes@mon.card: null}}
+      - {now: "thu+1 20:00"}
+      - {as: arash, see: {turns.dishes@mon: absent}}
+
+  - id: WEEK-S33
+    title: Doing what the card says makes the turn disappear for everyone, without room progress
+    covers: [WEEK-20, WEEK-17]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: arash, do: finishCard, with: {turn: dishes@mon}, fails: not_possible}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}}
+      - {as: sara, do: finishCard, with: {turn: dishes@mon}, fails: not_yours}
+      - {as: arash, do: finishCard, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon: absent, room.bar: 0}}
+      - {as: sara, see: {turns.dishes@mon: absent}}
+
+  - id: WEEK-S34
+    title: With a card in hand, doing the chore itself still counts, and the card is gone
+    covers: [WEEK-20]
+    start: trio
+    steps:
+      - {now: "tue 10:00"}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.state: done, turns.dishes@mon.card: null, room.bar: 1}}
+      - {as: arash, do: finishCard, with: {turn: dishes@mon}, fails: not_possible}
+
+  - id: WEEK-S35
+    title: A house starts with six cards, and its own cards replace them at once
+    covers: [WEEK-21, WEEK-18]
+    start: trio
+    steps:
+      - {as: nima, see: {cards: [دسر جمعه با تو, چای عصر با تو, یه نوبت ظرف اضافه, صبحونه‌ی جمعه با تو, انتخاب فیلم با بقیه, یه بغل نون تازه]}}
+      - {as: sara, do: setCards, with: {cards: [قهوه با تو, کیک با تو, شام با تو]}}
+      - {as: nima, see: {cards: [قهوه با تو, کیک با تو, شام با تو]}}
+      - {now: "tue 10:00"}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.card: {one_of: [قهوه با تو, کیک با تو, شام با تو]}}}
+
+  - id: WEEK-S36
+    title: Own cards are 3 to 12 different texts, for a house with everything
+    covers: [WEEK-21, PLAN-2]
+    start: trio
+    steps:
+      - {as: sara, do: setCards, with: {cards: [یک, دو]}, fails: bad_input}
+      - {as: sara, do: setCards, with: {cards: [یک, دو, سه, چهار, پنج, شش, هفت, هشت, نه, ده, یازده, دوازده, سیزده]}, fails: bad_input}
+      - {as: sara, do: setCards, with: {cards: [چای با تو, "چای  با تو ", کیک با تو]}, fails: bad_input}
+      - {as: sara, do: setCards, with: {cards: [یک, دو, سه]}}
+      # The 30 free days ended in week 5.
+      - {now: "sat+5 10:00"}
+      - {as: sara, do: setCards, with: {cards: [چهار, پنج, شش]}, fails: needs_plus}
+      - {as: sara, see: {cards: [یک, دو, سه]}}
+
+  - id: WEEK-S37
+    title: When two people take the same turn at the same moment, one gets it
+    covers: [WEEK-9, BASE-5]
+    start: trio
+    steps:
+      - {as: sara, do: cantToday, with: {turn: dishes@sat}}
+      - together:
+          - {as: nima, do: takeTurn, with: {turn: dishes@sat}}
+          - {as: arash, do: takeTurn, with: {turn: dishes@sat}}
+        one_fails: not_possible
+      - {as: sara, see: {turns.dishes@sat.owner: {one_of: [nima, arash]}, turns.dishes@sat.state: today}}
+
+  - id: WEEK-S38
+    title: Last week's turn done late stays in sight until the day ends
+    covers: [WEEK-3, WEEK-6, WEEK-7]
+    start: trio
+    steps:
+      - {now: "sat+1 10:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@fri}}
+      - {as: nima, see: {turns.dishes@fri.state: done, turns.dishes@fri.done_by: sara}}
+      - {as: sara, see: {turns.dishes@fri.can: {has: undoDone}}}
+      - {now: "sun+1 04:00"}
+      - {as: nima, see: {turns.dishes@fri: absent}}

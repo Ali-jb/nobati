@@ -1,0 +1,417 @@
+# The three tabs, their panels, settings and the sample house. Played in a browser.
+area: screens
+scenarios:
+  - id: SCREEN-S41
+    title: Two turns on one day come one after the other
+    covers: [SCREEN-5, SCREEN-17, SCREEN-18, SCREEN-19, SCREEN-20, SCREEN-22]
+    start: trio
+    steps:
+      - {play: "sun"}
+      - {now: "mon 16:59"}
+      - {as: arash, open: /}
+      - as: arash
+        shows:
+          - common.app
+          - {text: دوشنبه ۷ دی}
+          - {key: week.your_turn_today, name: آرش}
+          - {text: ظرف‌ها}
+          - week.done
+          - week.cant
+          - week.rest
+          - tabs.week
+          - tabs.house
+          - tabs.chores
+      - {as: arash, shows: [{text: زباله}], within: trash@mon}
+      - {as: arash, shows: [{text: نیما}, {text: چهارشنبه}], within: kitchen@wed}
+      - {as: arash, hides: [week.nothing, tabs.needs_you, common.back]}
+      - {as: arash, check: accessibility}
+      - {as: arash, check: fits}
+      - {as: arash, size: [360, 640]}
+      - {as: arash, check: fits}
+      - {now: "mon 17:00"}
+      - {as: arash, open: /}
+      - {as: arash, shows: [{key: week.your_turn_tonight, name: آرش}]}
+      - {as: arash, tap: week.done}
+      - {as: arash, shows: [week.done_thanks, common.undo]}
+      - {as: arash, tap: common.undo}
+      - {as: arash, shows: [{key: week.your_turn_tonight, name: آرش}]}
+      - {as: arash, see: {turns.dishes@mon.state: today}}
+      - {as: arash, tap: week.done}
+      - {as: arash, shows: [week.done_thanks]}
+      - {as: arash, open: /}
+      - {as: arash, tap: week.done}
+      - {as: arash, shows: [week.done_thanks]}
+      - {as: arash, see: {turns.dishes@mon.state: done, turns.trash@mon.state: done}}
+      - {as: arash, open: /}
+      - {as: arash, shows: [week.nothing]}
+
+  - id: SCREEN-S42
+    title: The cat reminds only the person whose turn it is
+    covers: [SCREEN-18, SCREEN-19]
+    start: trio
+    steps:
+      - {play: "mon"}
+      - {now: "tue 19:59"}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.your_turn_tonight, name: سارا}]}
+      - {as: sara, hides: [{key: week.reminder, chore: ظرف‌ها}]}
+      - {now: "tue 20:00"}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.reminder, chore: ظرف‌ها}, week.done]}
+      - {as: arash, open: /}
+      - {as: arash, shows: [week.nothing]}
+      - {as: arash, hides: [{key: week.reminder, chore: ظرف‌ها}, week.cant, week.take]}
+
+  - id: SCREEN-S43
+    title: I can't today, and someone else takes it
+    covers: [SCREEN-18, SCREEN-21]
+    start: trio
+    steps:
+      - {play: "tue"}
+      - {now: "wed 18:00"}
+      - {as: nima, open: /}
+      - {as: nima, tap: week.cant}
+      - {as: nima, shows: [cant.title, cant.text, cant.ask, cant.never_mind]}
+      - {as: nima, tap: cant.never_mind}
+      - {as: nima, hides: [cant.title]}
+      - {as: nima, see: {turns.dishes@wed.state: today}}
+      - {as: nima, tap: week.cant}
+      - {as: nima, tap: cant.ask}
+      - {as: nima, shows: [week.asked]}
+      - {as: nima, enabled: week.done}
+      - {as: nima, hides: [week.cant]}
+      - {as: sara, open: /}
+      - {as: sara, shows: [week.offer_title, {text: ظرف‌ها}, week.take]}
+      - {as: sara, hides: [{text: نیما}, week.cant], within: week.offer_title}
+      - {as: sara, tap: week.take}
+      - {as: sara, shows: [{key: week.your_turn_tonight, name: سارا}, week.done]}
+      - {as: sara, hides: [week.offer_title, week.cant]}
+
+  - id: SCREEN-S44
+    title: An open turn offers a make-up card that only its owner sees
+    covers: [SCREEN-18, SCREEN-22, SCREEN-24]
+    start: trio
+    steps:
+      - {now: "sun 10:00"}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.open_title, chore: ظرف‌ها, day: شنبه}, week.open_text, week.do_late, week.draw_card]}
+      - {as: sara, hides: [week.card_done]}
+      - {as: sara, tap: week.draw_card}
+      - {as: sara, shows: [cards.title, cards.text, {key: cards.face_down, n: 1}, {key: cards.face_down, n: 3}]}
+      - {as: sara, tap: {key: cards.face_down, n: 2}}
+      - {as: sara, shows: [week.card_done]}
+      - {as: sara, see: {turns.dishes@sat.card: {not: null}}}
+      - {as: sara, open: /}
+      - {as: sara, shows: [week.card_done]}
+      - {as: sara, hides: [week.draw_card]}
+      - {as: nima, open: /}
+      - {as: nima, shows: [{text: ظرف‌ها}, week.state_open], within: dishes@sat}
+      - {as: nima, hides: [{text: سارا}], within: dishes@sat}
+      - {as: sara, tap: week.card_done}
+      - {as: sara, shows: [week.nothing]}
+      - {as: sara, see: {turns.dishes@sat: absent}}
+
+  - id: SCREEN-S45
+    title: A done turn can be thanked, and the cat brings the news one by one
+    covers: [SCREEN-5, SCREEN-22, SCREEN-23]
+    start: trio
+    steps:
+      - {now: "sat 20:05"}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {now: "sat 20:10"}
+      - {as: nima, open: /}
+      - {as: nima, shows: [week.state_done], within: dishes@sat}
+      - {as: nima, tap: {text: ظرف‌ها}, within: dishes@sat}
+      - {as: nima, shows: [{key: week.done_by, name: سارا, day: شنبه, time: "۲۰:۰۵"}]}
+      - {as: nima, tap: week.thank}
+      - {as: nima, shows: [week.thanked]}
+      - {now: "sat 20:15"}
+      - {as: arash, do: sendThanks, with: {turn: dishes@sat}}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: news.thanks_turn, name: آرش, chore: ظرف‌ها}]}
+      - {as: sara, hides: [{key: news.thanks_turn, name: نیما, chore: ظرف‌ها}]}
+      - {as: sara, tap: common.close}
+      - {as: sara, shows: [{key: news.thanks_turn, name: نیما, chore: ظرف‌ها}]}
+      - {as: sara, tap: common.close}
+      - {as: sara, hides: [{key: news.thanks_turn, name: نیما, chore: ظرف‌ها}, {key: news.thanks_turn, name: آرش, chore: ظرف‌ها}]}
+      - {as: sara, tap: {text: ظرف‌ها}, within: dishes@sat}
+      - {as: sara, shows: [{key: week.done_by, name: سارا, day: شنبه, time: "۲۰:۰۵"}]}
+      - {as: sara, hides: [week.thank]}
+
+  - id: SCREEN-S46
+    title: The room in the first week says who chooses and has no recap yet
+    covers: [SCREEN-25, SCREEN-26, SCREEN-27]
+    start: trio
+    steps:
+      - {as: nima, open: /}
+      - {as: nima, tap: tabs.house}
+      - as: nima
+        shows:
+          - {text: خونه‌ی سپیدار}
+          - {key: room.left, n: 16, item: فرش}
+          - {key: room.numbers, n: 0}
+          - {key: room.chooser, name: سارا}
+          - recap.none
+      - {as: nima, hides: [room.choose, room.complete, recap.thank]}
+
+  - id: SCREEN-S47
+    title: The recap has one line for each person and no thanks for my own
+    covers: [SCREEN-27]
+    start: trio_week2
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, shows: [recap.title, {key: recap.done, n: 15}]}
+      - {as: sara, hides: [recap.none]}
+      - {as: sara, shows: [{key: recap.did_chore, chore: جاروبرقی}], within: sara}
+      - {as: sara, shows: [{key: recap.did_chore, chore: خرید}, recap.thank], within: nima}
+      - {as: sara, shows: [{key: recap.did_chore, chore: سرویس بهداشتی}, recap.thank], within: arash}
+      - {as: sara, hides: [recap.thank], within: sara}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: recap.thank, within: nima}
+      - {as: sara, disabled: recap.thank, within: nima}
+      - {as: sara, enabled: recap.thank, within: arash}
+      - {as: nima, open: /}
+      - {as: nima, shows: [{key: news.thanks_week, name: سارا}]}
+
+  - id: SCREEN-S48
+    title: I choose the next item, and the cat celebrates it once
+    covers: [SCREEN-25, SCREEN-26, SCREEN-28]
+    start: trio_week2
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, shows: [{key: room.left, n: 1, item: فرش}, {key: room.numbers, n: 15}]}
+      - {as: sara, tap: room.choose}
+      - {as: sara, shows: [room.rug, room.shelf, room.plant, room.frame, room.samovar]}
+      - {as: sara, hides: [room.needs_plus]}
+      - {as: sara, tap: room.lamp}
+      - {as: sara, shows: [{key: room.left, n: 1, item: چراغ}]}
+      - {as: nima, do: markDone, with: {turn: dishes@sat+1}}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: news.item_arrived, item: چراغ}]}
+      - {as: sara, tap: common.close}
+      - {as: sara, tap: tabs.house}
+      - as: sara
+        shows:
+          - {key: room.description, items: چراغ}
+          - {key: room.left, n: 16, item: فرش}
+          - {key: room.chooser, name: نیما}
+      - {as: sara, hides: [room.choose]}
+      - {as: sara, open: /}
+      - {as: sara, shows: [week.rest]}
+      - {as: sara, hides: [{key: news.item_arrived, item: چراغ}]}
+
+  - id: SCREEN-S49
+    title: When someone did nothing, the recap is only the shared number
+    covers: [SCREEN-27]
+    start: trio
+    steps:
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, shows: [recap.title, {key: recap.done, n: 1}]}
+      - {as: sara, hides: [recap.thank, {text: نیما}, {text: آرش}]}
+
+  - id: SCREEN-S50
+    title: A complete room says so and asks for nothing more
+    covers: [SCREEN-25, SCREEN-26]
+    start: trio
+    steps:
+      # Seven items need 112 turns. A week has 15, so eight weeks are enough.
+      - {as: sara, do: buyPlus, with: {period: season}}
+      - {play: "fri+7"}
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, shows: [room.complete]}
+      - {as: sara, hides: [room.choose, {key: room.chooser, name: سارا}, {key: room.chooser, name: نیما}]}
+
+  - id: SCREEN-S51
+    title: After the free month, the plan opens everything again
+    covers: [SCREEN-5, SCREEN-26, SCREEN-32, SCREEN-33]
+    start: trio
+    steps:
+      - {now: "tue+4 10:00"}
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, tap: room.choose}
+      - {as: sara, shows: [room.needs_plus], within: samovar}
+      - {as: sara, hides: [room.needs_plus], within: lamp}
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, tap: chores.settings}
+      - {as: sara, tap: settings.plan}
+      - {as: sara, shows: [plan.title, plan.free, plan.includes, plan.month, plan.season, plan.whole_house, plan.buy]}
+      - {as: sara, hides: [plan.free_for_now]}
+      - {as: sara, check: accessibility}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: plan.month}
+      - {as: sara, tap: plan.buy}
+      # 30 days from Tuesday 26 January 2027
+      - {as: sara, shows: [plan.free_for_now, {key: plan.plus, date: پنجشنبه ۶ اسفند}]}
+      - {as: sara, see: {plan.state: plus}}
+
+  - id: SCREEN-S52
+    title: A suggested chore comes first and asks for my answer and rating
+    covers: [SCREEN-5, SCREEN-29, SCREEN-31]
+    start: trio
+    steps:
+      - {as: nima, do: addChore, with: {name: پنجره‌ها, type: split, days: [mon]}, call: windows}
+      - {as: sara, open: /}
+      - {as: sara, shows: [tabs.needs_you]}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, shows: [chores.title, chores.add, {text: پنجره‌ها}, {key: chores.suggested_by, name: نیما}, chores.your_opinion]}
+      - {as: sara, shows: [chore.daily], within: dishes}
+      - {as: sara, shows: [chore.turn, {key: chore.times_a_week, n: 1}], within: toilet}
+      - {as: sara, shows: [chore.split, {key: chore.times_a_week, n: 3}], within: trash}
+      - {as: sara, shows: [chore.own], within: ironing}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: {text: پنجره‌ها}}
+      - as: sara
+        shows:
+          - {key: change.add, name: نیما, chore: پنجره‌ها}
+          - {key: change.starts, date: شنبه ۱۲ دی}
+          - chore.my_rating
+          - change.yes
+          - change.no
+      - {as: sara, hides: [change.withdraw]}
+      - {as: sara, tap: {key: rate.value, n: 4}}
+      - {as: sara, tap: change.yes}
+      - {as: sara, shows: [chores.waiting]}
+      - {as: sara, hides: [chores.your_opinion, tabs.needs_you]}
+      - {as: sara, see: {changes.windows.accepted: {has: sara}, changes.windows.needs_me: false}}
+      - {as: nima, open: /}
+      - {as: nima, shows: [tabs.chores]}
+      - {as: nima, hides: [tabs.needs_you]}
+      - {as: nima, tap: tabs.chores}
+      - {as: nima, tap: {text: پنجره‌ها}}
+      - {as: nima, shows: [change.withdraw]}
+      - {as: nima, hides: [change.yes, change.no]}
+      - {as: nima, tap: change.withdraw}
+      - {as: nima, hides: [{text: پنجره‌ها}, chores.waiting]}
+
+  - id: SCREEN-S53
+    title: Adding a chore asks only what its answer needs, and an error keeps the panel
+    covers: [SCREEN-3, SCREEN-30]
+    start: trio
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, tap: chores.add}
+      - {as: sara, shows: [chore.name, chore.icon, chore.who, chore.daily, chore.turn, chore.split, chore.own, chore.needs_all, chore.suggest]}
+      - {as: sara, tap: chore.own}
+      - {as: sara, hides: [chore.days, chore.my_rating]}
+      - {as: sara, tap: chore.split}
+      - {as: sara, shows: [chore.days, chore.my_rating]}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: {text: دوشنبه}, within: chore.days}
+      - {as: sara, tap: {key: rate.value, n: 2}}
+      - {as: sara, fill: {chore.name: ظرف‌ها}}
+      - {as: sara, tap: chore.suggest}
+      - {as: sara, shows: [error.name_taken, chore.name, chore.my_rating]}
+      - {as: sara, fill: {chore.name: پنجره‌ها}}
+      - {as: sara, tap: chore.suggest}
+      - {as: sara, shows: [chore.suggested]}
+      - {as: sara, see: {changes: {count: 1}}}
+
+  - id: SCREEN-S54
+    title: Small edits are saved at once, and changes to the deal are suggested
+    covers: [SCREEN-30]
+    start: trio
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, tap: {text: آشپزخونه}}
+      - {as: sara, shows: [chore.who, chore.days, chore.my_rating, common.save]}
+      - {as: sara, hides: [chore.needs_all, chore.for_everyone]}
+      - {as: sara, fill: {chore.name: آشپزخونه و گاز}}
+      - {as: sara, tap: common.save}
+      - {as: sara, shows: [{text: آشپزخونه و گاز}, chores.add]}
+      - {as: sara, tap: {text: زباله}}
+      - {as: sara, tap: chore.own}
+      - {as: sara, shows: [chore.needs_all, chore.suggest]}
+      - {as: sara, tap: common.close}
+      - {as: sara, tap: {text: اتو}}
+      - {as: sara, tap: chore.for_everyone}
+      - {as: sara, shows: [chore.for_everyone_done]}
+      - {as: sara, see: {changes: {count: 0}, chores.trash.type: split}}
+
+  - id: SCREEN-S55
+    title: Settings rename at once, but leaving and removing ask first
+    covers: [SCREEN-1, SCREEN-32]
+    start: trio
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, tap: chores.settings}
+      - as: sara
+        shows:
+          - settings.title
+          - settings.house
+          - settings.cat
+          - settings.my_name
+          - settings.invite
+          - settings.new_invite
+          - settings.move
+          - settings.cards
+          - settings.plan
+          - settings.balance_balanced
+          - settings.remove_member
+          - settings.leave
+      - {as: sara, hides: [settings.balance_uneven, settings.leave_confirm]}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, fill: {settings.house: خونه‌ی بلوط}}
+      - {as: sara, tap: common.save}
+      - {as: sara, tap: settings.remove_member}
+      - {as: sara, tap: {text: نیما}}
+      - {as: sara, shows: [settings.remove_confirm]}
+      - {as: sara, see: {house.name: خونه‌ی بلوط, changes: {count: 0}}}
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, tap: chores.settings}
+      - {as: sara, tap: settings.leave}
+      - {as: sara, shows: [settings.leave_confirm]}
+      - {as: sara, see: {me.status: active}}
+      - {as: sara, tap: settings.leave_submit}
+      - {as: sara, shows: [start.create]}
+      - {as: sara, hides: [tabs.week]}
+
+  - id: SCREEN-S56
+    title: The demo bar changes the person and the day, and the app follows
+    covers: [SCREEN-6, SCREEN-18, SCREEN-25, SCREEN-35]
+    start: empty
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: start.demo}
+      - as: sara
+        shows: [demo.label, {key: demo.act_as, name: سارا}, demo.next_day, demo.next_week, demo.restart_story, demo.restart_running]
+      - {as: sara, tap: demo.restart_running}
+      - {as: sara, shows: [{key: week.your_turn_tonight, name: سارا}, {text: ظرف‌ها}]}
+      - {as: sara, check: accessibility}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: {text: نیما}, within: demo.label}
+      - {as: sara, shows: [{key: demo.act_as, name: نیما}, week.nothing]}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, shows: [{key: room.left, n: 4, item: قاب عکس}, {key: room.numbers, n: 12}, room.choose]}
+      - {as: sara, tap: demo.next_day}
+      - {as: sara, tap: {text: سارا}, within: demo.label}
+      - {as: sara, tap: tabs.week}
+      - {as: sara, shows: [{key: week.open_title, chore: ظرف‌ها, day: دوشنبه}]}
+      - {as: sara, tap: demo.restart_story}
+      - {as: sara, shows: [guess.title]}
+      - {as: sara, hides: [tabs.week]}

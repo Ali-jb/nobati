@@ -1,0 +1,155 @@
+# Quality rules that need no browser: rules/11-quality.md. The others are in screens-quality.yaml.
+#
+# The shape of "raw". A raw step is one of three things.
+#
+# 1. A request, sent exactly as written:
+#      {as: sara, raw: {method: POST, path: /api/rate, headers: {name: value}, body: {...},
+#                       repeat: 10, houses: 50, expect: {...}}}
+#    as       Send it with this person's cookies and keep the cookies that come back. Without "as"
+#             it is sent without cookies, like a new browser.
+#    method   GET when left out.
+#    headers  Added to the request. A JSON body gets its content type by itself.
+#    body     A mapping is sent as JSON, with names and view paths filled in as in a "do" step.
+#             A text is sent as it is.
+#    repeat   Send it this many times, one after another. Once when left out.
+#    houses   First play this scenario's start in this many separate houses, then let all of them
+#             send the request at the same time, "repeat" times each.
+#    expect   What every answer must be. All parts can be left out.
+#      status   the HTTP status
+#      headers  {name: expected}, names in small letters
+#      body     {path: expected}, paths start at the top of the JSON answer, such as error or view.me.name
+#      lacks    texts that appear nowhere in the answer's body
+#      ms       the longest time for one answer, in milliseconds
+#      share    how many of 100 answers must be within ms. All of them when left out.
+#
+# 2. Something that happens to the running app. The step ends when the health address answers again.
+#      {raw: {restart: app}}         stop the app without warning and start it again, in test mode
+#      {raw: {restart: everything}}  the same for the app and its database, like a computer that restarts
+#      {raw: {restart: app, test_mode: false}}   start it as real users get it
+#      {raw: {database: stop}}, {raw: {database: start}}
+#
+# 3. A look at everything the app and its database wrote to their logs since the scenario began:
+#      {raw: {log: {lacks: [text, ...]}}}
+#
+# Expected values are those of README.md, and here also {matches: "regular expression"}.
+# {secret: sara} means the value of the cookie in sara's browser, {code: sara} her house's invite code.
+area: quality
+scenarios:
+  - id: QUAL-S01
+    title: Views and commands stay fast while 50 houses use the app
+    covers: [QUAL-1]
+    start: trio
+    steps:
+      - {as: sara, raw: {path: /api/view, houses: 50, repeat: 20, expect: {status: 200, ms: 300, share: 95}}}
+      - {as: sara, raw: {method: POST, path: /api/rate, body: {chore: toilet, value: 3}, houses: 50, repeat: 20, expect: {status: 200, ms: 300, share: 95}}}
+
+  - id: QUAL-S02
+    title: The device secret is long, closed to scripts, and not in the answer or the log
+    covers: [QUAL-7]
+    start: empty
+    steps:
+      # 22 letters and digits are the fewest that can hold 128 bits.
+      - as: sara
+        raw:
+          method: POST
+          path: /api/createHouse
+          body: {house: خونه‌ی سپیدار, name: سارا}
+          expect:
+            status: 200
+            headers: {set-cookie: {matches: "^[^=]+=[^;]{22,};.*[Hh]ttp[Oo]nly"}}
+            body: {view.house.invite_code: {matches: "^[^ ]{10,}$"}}
+            lacks: [{secret: sara}]
+      - {as: sara, raw: {path: /api/view, expect: {status: 200, lacks: [{secret: sara}]}}}
+      - {raw: {log: {lacks: [{secret: sara}, {code: sara}]}}}
+
+  - id: QUAL-S03
+    title: After ten wrong codes within ten minutes even a right one has to wait ten minutes
+    covers: [QUAL-8]
+    start: chores
+    steps:
+      - {as: nima, raw: {method: POST, path: /api/previewInvite, body: {code: aaaaaaaaaaaa}, repeat: 9, expect: {status: 404, body: {error: bad_link}}}}
+      # The first nine are more than ten minutes ago, so counting starts again.
+      - {now: "sat 10:11"}
+      - {as: nima, raw: {method: POST, path: /api/previewInvite, body: {code: aaaaaaaaaaaa}, repeat: 5, expect: {status: 404, body: {error: bad_link}}}}
+      - {as: nima, raw: {method: POST, path: /api/useMoveCode, body: {code: aaaaaaaa}, repeat: 5, expect: {status: 404, body: {error: bad_link}}}}
+      - {now: "sat 10:20"}
+      - {as: nima, raw: {method: POST, path: /api/previewInvite, body: {code: aaaaaaaaaaaa}, expect: {status: 429, body: {error: slow_down}}}}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}, fails: slow_down}
+      - {now: "sat 10:22"}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, see: {house.members: {count: 2}}}
+
+  - id: QUAL-S04
+    title: The log keeps nothing that people typed or answered, not even from broken requests
+    covers: [QUAL-9]
+    start: trio_draft
+    steps:
+      - {as: sara, do: addChore, with: {name: پنجره‌ها, type: own}}
+      - {as: sara, raw: {method: POST, path: /api/renameMe, body: '{"name": "شیرین', expect: {status: 400, body: {error: bad_input}}}}
+      - {as: sara, raw: {method: POST, path: /api/guess, body: {percent: 61}, expect: {status: 400}}}
+      - {raw: {log: {lacks: [سارا, نیما, آرش, شیرین, سپیدار, کوکو, پنجره‌ها, ظرف‌ها, percent, {secret: sara}, {secret: nima}, {code: sara}]}}}
+
+  - id: QUAL-S05
+    title: Everything is still there after a restart, and everyone is still connected
+    covers: [QUAL-11, HOUSE-2]
+    start: trio
+    steps:
+      - {now: "sat 19:00"}
+      - {as: sara, do: markDone, with: {turn: dishes@sat}}
+      - {raw: {restart: app}}
+      - {now: "sat 19:05"}
+      - {as: sara, see: {me.name: سارا, turns.dishes@sat.state: done, room.bar: 1}}
+      - {raw: {restart: everything}}
+      - {now: "sat 19:10"}
+      - {as: nima, see: {me.name: نیما, turns.dishes@sat.done_by: sara, turns.trash@sat.state: today, room.bar: 1}}
+
+  - id: QUAL-S06
+    title: The app is healthy only while it reaches its database
+    covers: [QUAL-13]
+    start: empty
+    steps:
+      - {raw: {path: /api/health, expect: {status: 200, body: {ok: true}}}}
+      - {raw: {database: stop}}
+      - {raw: {path: /api/health, expect: {status: 503}}}
+      - {raw: {database: start}}
+      - {raw: {path: /api/health, expect: {status: 200, body: {ok: true}}}}
+
+  - id: QUAL-S07
+    title: Real users cannot move the clock
+    covers: [QUAL-16]
+    start: empty
+    steps:
+      - {raw: {restart: app, test_mode: false}}
+      - {raw: {method: POST, path: /api/testClock, body: {now: "2026-12-28T19:00"}, expect: {status: 404, body: {error: not_found}}}}
+
+  - id: QUAL-S08
+    title: The clock counts in Tehran time, wherever the computer stands
+    covers: [QUAL-16, BASE-1]
+    start: house
+    steps:
+      # 00:29 in London is 03:59 in Tehran, still the house day of Sunday.
+      - {raw: {method: POST, path: /api/testClock, body: {now: "2026-12-28T00:29:00Z"}, expect: {status: 200}}}
+      - {as: sara, see: {time.now: "2026-12-28T03:59", time.today: "2026-12-27"}}
+      - {raw: {method: POST, path: /api/testClock, body: {now: "2026-12-28T00:30:00Z"}, expect: {status: 200}}}
+      - {as: sara, see: {time.now: "2026-12-28T04:00", time.today: "2026-12-28"}}
+
+  - id: QUAL-S09
+    title: Without a known device there is no view, only an error
+    covers: [BASE-11, QUAL-7]
+    start: trio
+    steps:
+      - {raw: {path: /api/view, expect: {status: 401, body: {error: not_member, view: absent}, lacks: [سارا, سپیدار]}}}
+      - {raw: {path: /api/view, headers: {cookie: "device=aaaaaaaaaaaaaaaaaaaaaaaa"}, expect: {status: 401, body: {error: not_member}}}}
+      - {raw: {method: POST, path: /api/skipWeek, body: {}, expect: {status: 401, body: {error: not_member}}}}
+
+  - id: QUAL-S10
+    title: A refused command answers with one code and its status, and changes nothing
+    covers: [BASE-4, BASE-7]
+    start: trio
+    steps:
+      - {as: sara, raw: {method: POST, path: /api/renameMe, body: "not json", expect: {status: 400, body: {error: bad_input, view: absent}}}}
+      - {as: sara, raw: {method: POST, path: /api/renameMe, body: {name: 5}, expect: {status: 400, body: {error: bad_input}}}}
+      - {as: sara, raw: {method: POST, path: /api/renameMe, body: {name: نیما}, expect: {status: 409, body: {error: name_taken}}}}
+      - {as: sara, raw: {method: POST, path: /api/markDone, body: {turn: dishes@sun}, expect: {status: 403, body: {error: not_yours}}}}
+      - {as: sara, raw: {method: POST, path: /api/markDone, body: {turn: dishes@mon+9}, expect: {status: 404, body: {error: not_found}}}}
+      - {as: nima, see: {house.members.sara.name: سارا, turns.dishes@sun.state: planned, room.bar: 0}}

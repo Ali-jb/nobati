@@ -1,0 +1,209 @@
+# The sample house: rules/09-demo.md.
+#
+# Names of members and chores mean those of the house the person is in now, so "sara" inside a
+# sample house is its سارا, whoever opened it. "as: sara" is always the browser.
+# "now" sets the real time (testClock). The sample house has its own clock, which starts at the real
+# time and then runs along with it. "running" begins on the Monday of the current week, which here
+# is always 2026-12-28, so names like dishes@mon mean the sixth week of that house.
+#
+# The numbers of "running" come from docs/research/split-simulation.js: 76 turns before the Monday
+# (13 in the first week, which began on a Sunday, 4 weeks of 15, and 3) make 4 items and 12 of 16.
+area: demo
+scenarios:
+  - id: DEMO-S01
+    title: The story begins as سارا, when only سارا still has to guess and rate
+    covers: [DEMO-1, DEMO-2, DEMO-4]
+    start: empty
+    steps:
+      - {as: mina, do: createDemo, with: {start: story}}
+      - as: mina
+        see:
+          demo.start: story
+          time.now: "2026-12-26T10:00"
+          me.name: سارا
+          house.name: خونه‌ی سپیدار
+          house.cat: کوکو
+          house.members: {count: 3}
+          house.living: false
+          house.everyone_is_here: true
+          step: guess
+          chores: {count: 8}
+          chores.dishes.type: daily
+          chores.toilet.my_rating: null
+          setup.my_guess: null
+          setup.total: null
+          setup.finished: [nima, arash]
+          plan.state: trial
+      - {as: mina, nowhere: [45, 35]}
+
+  - id: DEMO-S02
+    title: Two visitors never share a sample house or its clock, also after midnight
+    covers: [DEMO-1, DEMO-4, BASE-1]
+    start: empty
+    steps:
+      - {now: "sun 01:00"}
+      - {as: sara, do: createDemo, with: {start: story}}
+      - {as: mina, do: createDemo, with: {start: story}}
+      - {as: sara, do: editHouse, with: {cat: ملوس}}
+      # The next house day begins three hours later, still on Sunday.
+      - {as: sara, do: skipDay}
+      - {as: sara, see: {house.cat: ملوس, time.now: "2026-12-27T09:00", time.today: "2026-12-27"}}
+      - {as: mina, see: {house.cat: کوکو, time.now: "2026-12-27T01:00", time.today: "2026-12-26"}}
+
+  - id: DEMO-S03
+    title: The story goes on with the guesses and ratings of the other two
+    covers: [DEMO-2]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: story}}
+      - {as: sara, do: guess, with: {percent: 60}}
+      - {as: sara, see: {step: total, setup.total: 140}}
+      - {as: sara, do: seenTotal}
+      - {as: sara, rates: {toilet: 5, vacuuming: 2, trash: 3, groceries: 4, kitchen: 4, dusting: 1}}
+      - {as: sara, see: {step: agree, draft.owners: {toilet: arash, vacuuming: sara, trash: arash, groceries: nima, kitchen: nima, dusting: sara}}}
+
+  - id: DEMO-S04
+    title: The running house stands on Monday evening of this week, as five real weeks left it
+    covers: [DEMO-2, DEMO-4]
+    start: empty
+    steps:
+      - {now: "thu 12:00"}
+      - {as: sara, do: createDemo, with: {start: running}}
+      - as: sara
+        see:
+          step: home
+          demo.start: running
+          time.now: "2026-12-28T19:00"
+          room.items: [rug, shelf, lamp, plant]
+          room.bar: 12
+          room.next: frame
+          room.chooser: nima
+          plan.state: plus
+          plan.last_day: "2027-02-26"
+          balance.house: balanced
+          balance.mine: 84
+      - as: sara
+        see:
+          turns: {count: 15}
+          turns.dishes@sun.done_by: arash
+          turns.dishes@mon.owner: sara
+          turns.dishes@mon.state: today
+          turns.trash@mon.owner: sara
+          turns.groceries@tue.owner: sara
+          turns.kitchen@wed.owner: nima
+          turns.toilet@thu.owner: arash
+          turns.vacuuming@fri.owner: sara
+          turns.dusting@fri.owner: nima
+          recap.done: 15
+          recap.lines.sara.values.chore: جاروبرقی
+          recap.lines.nima.values.chore: سرویس بهداشتی
+          recap.lines.arash.values.chore: زباله
+
+  - id: DEMO-S05
+    title: Acting as نیما shows what نیما sees and allows only what نیما may do
+    covers: [DEMO-3]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {as: sara, do: chooseItem, with: {item: samovar}, fails: not_yours}
+      - {as: sara, do: actAs, with: {member: nima}}
+      - {as: sara, see: {me.name: نیما, chores.toilet.my_rating: 4, turns.dishes@mon.mine: false}}
+      - {as: sara, do: markDone, with: {turn: dishes@mon}, fails: not_yours}
+      - {as: sara, do: chooseItem, with: {item: samovar}}
+      - {as: sara, do: actAs, with: {member: sara}}
+      - {as: sara, see: {me.name: سارا, room.next: samovar, turns.dishes@mon.mine: true}}
+
+  - id: DEMO-S06
+    title: The clock of the sample house runs on by itself
+    covers: [DEMO-4]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {as: sara, see: {reminder: []}}
+      # One real hour later it is Monday 20:00 there.
+      - {now: "sat 11:00"}
+      - {as: sara, see: {time.now: "2026-12-28T20:00", reminder: [dishes@mon, trash@mon]}}
+
+  - id: DEMO-S07
+    title: The next day finds nothing done, the next week finds everything done
+    covers: [DEMO-4, DEMO-5]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {as: sara, do: cantToday, with: {turn: trash@mon}}
+      - {as: sara, do: skipDay}
+      - as: sara
+        see:
+          time.now: "2026-12-29T09:00"
+          turns.dishes@mon.state: open
+          turns.trash@mon.state: today
+          turns.trash@mon.date: "2026-12-29"
+          room.bar: 12
+      - {as: sara, do: skipWeek}
+      - {as: sara, see: {time.now: "2027-01-02T09:00", recap.done: 15, turns.dishes@mon: absent}}
+
+  - id: DEMO-S08
+    title: The next week finds this one finished
+    covers: [DEMO-4, DEMO-5]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {as: sara, do: skipWeek}
+      # 12 turns were left: the bar goes from 12 past 16 to 8.
+      - as: sara
+        see:
+          time.now: "2027-01-02T09:00"
+          recap.done: 15
+          recap.lines: {count: 3}
+          room.items: [rug, shelf, lamp, plant, frame]
+          room.bar: 8
+          turns.dishes@sat+1.owner: arash
+          turns.toilet@thu+1.owner: arash
+          turns.vacuuming@fri+1.owner: arash
+          turns.trash@mon+1.owner: nima
+          turns.groceries@tue+1.owner: nima
+          turns.kitchen@wed+1.owner: sara
+          turns.dusting@fri+1.owner: sara
+
+  - id: DEMO-S09
+    title: Starting over gives the house as new, at either point
+    covers: [DEMO-6]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {as: sara, do: editHouse, with: {cat: ملوس}}
+      - {as: sara, do: actAs, with: {member: arash}}
+      - {as: sara, do: skipWeek}
+      - {as: sara, do: restartDemo, with: {start: running}}
+      - {as: sara, see: {me.name: سارا, house.cat: کوکو, time.now: "2026-12-28T19:00", room.items: {count: 4}, room.bar: 12}}
+      - {as: sara, do: restartDemo, with: {start: story}}
+      - {as: sara, see: {step: guess, demo.start: story, setup.my_guess: null, room.items: [], time.today: "2026-12-26"}}
+
+  - id: DEMO-S10
+    title: Demo commands do nothing in a real house, and nobody can be invited into a sample house
+    covers: [DEMO-7]
+    start: trio
+    steps:
+      - {as: sara, do: actAs, with: {member: nima}, fails: not_in_demo}
+      - {as: sara, do: skipDay, fails: not_in_demo}
+      - {as: sara, do: skipWeek, fails: not_in_demo}
+      - {as: sara, do: restartDemo, with: {start: story}, fails: not_in_demo}
+      - {as: sara, see: {me.name: سارا, time.today: "2026-12-26", demo: null}}
+      - {as: mina, do: createDemo, with: {start: running}}
+      - {as: mina, see: {house.invite_code: null}}
+      - {as: mina, do: newInvite, fails: not_possible}
+
+  - id: DEMO-S11
+    title: A sample house is deleted after seven real days without use, however far its own clock went
+    covers: [DEMO-9]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: running}}
+      - {as: sara, do: skipWeek}
+      - {as: sara, do: skipWeek}
+      - {now: "thu 10:00"}
+      - {as: sara, do: skipDay}
+      - {now: "wed+1 09:00"}
+      - {as: sara, see: {demo.start: running}}
+      - {now: "thu+2 10:00"}
+      - {as: sara, do: renameMe, with: {name: سارا}, fails: not_member}

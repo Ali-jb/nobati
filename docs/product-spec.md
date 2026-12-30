@@ -1,6 +1,6 @@
 # Nobati product spec
 
-Status: agreed on 2026-12-30. Working name: **نوبتی (Nobati)**. An existing booking app uses it, so it must be reconsidered before any public launch.
+Status: agreed on 2026-12-30. This document says what the product is and why. The exact behaviour is defined in the [specs](../specs/README.md), and they win when the two differ. Working name: **نوبتی (Nobati)**. An existing booking app uses it, so it must be reconsidered before any public launch.
 
 ## 1. What it is
 
@@ -64,7 +64,7 @@ People never see the word "type". The app asks «کی انجامش بده؟» ("
 
 Only "Everyone's turn" and "App splits it" chores go through this calculation. Daily turns are shared by the calendar, and "Each their own" chores have nothing to split.
 
-**Tested:** 2,360 random houses of 2 to 5 people over 12 weeks, with one "Everyone's turn" chore and five "App splits it" chores, all completed ([simulation](research/split-simulation.js)). No rule was broken, and nobody's average burden was above an equal share. With two "Everyone's turn" chores, an earlier test of 150 houses reached 6% above an equal share, because strict turns leave less room to balance.
+**Tested:** 2,360 random houses of 2 to 5 people over 12 weeks, with one "Everyone's turn" chore and five "App splits it" chores, all completed ([simulation](research/split-simulation.js)). No rule was broken, and nobody's average burden was above an equal share. With two "Everyone's turn" chores, fewer than 1 house in 100 had someone above it, by 5% at most, because strict turns leave less room to balance.
 
 ## 6. Features
 
@@ -73,7 +73,7 @@ Only "Everyone's turn" and "App splits it" chores go through this calculation. D
 - **F2** They start from a ready-made list ("Roommates" or "Couple"). Each chore comes with a suggested type and frequency.
 - **F3** One question sets the dishes: "Do you usually eat together?" Yes suggests a daily turn; no suggests each their own.
 - **F3b** They can rename, remove or add chores before continuing. Adding one needs only a name; the app splits it unless they choose otherwise.
-- **F4** Others open the link, enter a name, pick an avatar and are in.
+- **F4** Others open the link on their own phone, enter a name and are in. Their avatar is the first letter of their name on their own colour.
 - **F5** Each person guesses what percentage of the housework they do. The house sees only the total, such as «۱۴۰٪», never who guessed what. In a house of two, each person can work the other's guess out, so the app says the total is shared and does not promise privacy. If the total is 100 or less, the message is a friendly variant.
 - **F6** Each person rates the chores that the app splits or that everyone takes turns on, from 1 to 5. Only they can see their ratings.
 
@@ -94,6 +94,11 @@ Only "Everyone's turn" and "App splits it" chores go through this calculation. D
 - **F16** Edits that change the deal (add, remove, change type or frequency) are shown to everyone, need one tap from each person, and start next week. Until then the current agreement continues.
 - **F17** A new chore that needs splitting asks each person for a rating. A missing rating counts as 3.
 - **F18** A removed chore disappears from future weeks. Work already done still counts.
+
+### 6.4b Moving in and out
+- **F18b** Someone new can join a running house with the invite link. They rate the chores, and everyone accepts a split for next week that includes them.
+- **F18c** Anyone can leave at once. Their remaining turns this week are free for others to take, and next week's split covers those who stay.
+- **F18d** Removing someone needs a yes from everyone else.
 
 ### 6.5 Keep it honest
 Cheating should take effort, but housemates should not have to police each other.
@@ -143,13 +148,13 @@ This applies to every type except "Each their own".
 ## 9. Pricing in the demo
 
 - 30 days with everything, no payment needed. Then a limited free version. One payment covers the whole house.
-- **Free:** up to 6 chores, the basic room. **Plus:** unlimited chores, custom make-up cards, more rooms and items. Fairness features are never behind payment.
+- **Free:** up to 6 chores, the basic room. **Plus:** up to 20 chores, custom make-up cards, all room items. Fairness features are never behind payment.
 - Placeholder prices: 99,000 toman for one month, 249,000 for three.
 - Tapping "buy" records the tap, then says that it is free for now.
 
 ## 10. Demo mode
 
-- **D1** A sample house with three housemates and a few weeks of history.
+- **D1** A sample house with three housemates that begins either at the guess, to play the whole story, or in its sixth week. Real houses with real phones work as well.
 - **D2** A switch to act as each housemate on one device.
 - **D3** "Next day" and "next week" buttons.
 - **D4** Reset to the starting state.

@@ -1,0 +1,124 @@
+# The free time, the free plan and the pretend payment: rules/08-plan.md.
+#
+# Every start creates its house on Saturday 2026-12-26 at 10:00, so its trial ends 30 days
+# later, on Monday 2027-01-25 at 10:00. That is mon+4. last_day is the day on which it ends.
+area: plan
+scenarios:
+  - id: PLAN-S01
+    title: The trial lasts exactly 30 days from the moment the house was made
+    covers: [PLAN-1]
+    start: house
+    steps:
+      - {as: sara, see: {plan.state: trial, plan.everything: true, plan.last_day: "2027-01-25"}}
+      - {now: "mon+4 09:59"}
+      - {as: sara, see: {plan.state: trial, plan.everything: true}}
+      - {now: "mon+4 10:00"}
+      - {as: sara, see: {plan.state: free, plan.everything: false, plan.last_day: null}}
+
+  - id: PLAN-S02
+    title: A free house can have six chores
+    covers: [PLAN-2]
+    start: chores
+    steps:
+      - {as: sara, do: removeChore, with: {chore: groceries}}
+      - {as: sara, do: removeChore, with: {chore: kitchen}}
+      - {as: sara, do: removeChore, with: {chore: dusting}}
+      - {now: "mon+4 11:00"}
+      - {as: sara, do: addChore, with: {name: پنجره‌ها}}
+      - {as: sara, do: addChore, with: {name: بالکن}, fails: needs_plus}
+      - {as: sara, see: {chores: {count: 6}}}
+
+  - id: PLAN-S03
+    title: Own card texts and the last three items need a house that has everything
+    covers: [PLAN-2]
+    start: trio
+    steps:
+      - {now: "mon+4 11:00"}
+      - {as: sara, do: setCards, with: {cards: [چای با تو, شام با تو, فیلم با تو]}, fails: needs_plus}
+      - {as: sara, do: chooseItem, with: {item: frame}, fails: needs_plus}
+      - {as: sara, do: chooseItem, with: {item: plant}}
+      - {as: nima, do: buyPlus, with: {period: month}}
+      - {as: sara, do: setCards, with: {cards: [چای با تو, شام با تو, فیلم با تو]}}
+      - {as: sara, do: chooseItem, with: {item: frame}}
+      - {as: arash, see: {cards: [چای با تو, شام با تو, فیلم با تو], room.next: frame}}
+
+  - id: PLAN-S04
+    title: A free room stops after its four items, and goes on when the house buys plus
+    covers: [PLAN-2, GAME-6]
+    start: trio
+    steps:
+      # 75 turns. The fourth item comes with turn 64, on Monday of week 5, nine hours after the trial ended.
+      - {play: "fri+4"}
+      - {as: sara, see: {plan.state: free, room.items: [rug, shelf, lamp, plant], room.next: null, room.bar: 0, room.complete: false}}
+      - {as: sara, do: buyPlus, with: {period: month}}
+      - {as: sara, see: {room.items: [rug, shelf, lamp, plant], room.next: frame, room.chooser: nima, room.bar: 0, room.complete: false}}
+
+  - id: PLAN-S05
+    title: What a house got during the trial stays and keeps working
+    covers: [PLAN-3]
+    start: trio
+    steps:
+      - {as: sara, do: setCards, with: {cards: [چای با تو, شام با تو, فیلم با تو]}}
+      - {as: sara, do: chooseItem, with: {item: frame}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: nima, do: markDone, with: {turn: dishes@sat+1}}
+      - {now: "tue+4 10:00"}
+      - {as: sara, see: {plan.state: free, room.items: [frame], chores: {count: 8}, turns.dusting@fri+4.state: planned}}
+      - {as: sara, do: drawCard, with: {turn: dishes@mon+4}}
+      - {as: sara, see: {turns.dishes@mon+4.card: {one_of: [چای با تو, شام با تو, فیلم با تو]}}}
+
+  - id: PLAN-S06
+    title: Splitting, rating, reminders, cards and the recap work in a free house
+    covers: [PLAN-4]
+    start: trio
+    steps:
+      - {play: "sun+4"}
+      - {now: "mon+4 20:30"}
+      - {as: sara, see: {plan.state: free, reminder: [dishes@mon+4], recap.done: 15, recap.lines: {count: 3}}}
+      - {as: sara, do: rate, with: {chore: toilet, value: 1}}
+      - {now: "tue+4 10:00"}
+      - {as: sara, do: drawCard, with: {turn: dishes@mon+4}}
+      - {now: "sat+5 10:00"}
+      - {as: sara, see: {turns.toilet@thu+5.owner: {not: null}, turns.dishes@sat+5.owner: arash, chores.toilet.my_rating: 1}}
+
+  - id: PLAN-S07
+    title: One purchase covers everyone, its time comes after the trial, and no trial message follows
+    covers: [PLAN-5, PLAN-6, PLAN-7]
+    start: trio
+    steps:
+      - {as: nima, do: buyPlus, with: {period: month}}
+      - {as: arash, see: {plan.state: plus, plan.last_day: "2027-02-24", plan.everything: true}}
+      - {as: sara, do: buyPlus, with: {period: season}}
+      - {as: sara, do: buyPlus, with: {period: year}, fails: bad_input}
+      - {as: arash, see: {plan.state: plus, plan.last_day: "2027-05-25"}}
+      - {now: "sat+4 12:00"}
+      - {as: arash, nowhere: [trial_ending]}
+
+  - id: PLAN-S08
+    title: In a free house a month begins at once and ends after 30 days
+    covers: [PLAN-5, PLAN-6]
+    start: trio
+    steps:
+      - {now: "tue+5 12:00"}
+      - {as: sara, do: buyPlus, with: {period: month}}
+      - {as: nima, see: {plan.state: plus, plan.last_day: "2027-03-04", plan.everything: true}}
+      - {now: "thu+9 11:59"}
+      - {as: nima, see: {plan.state: plus}}
+      - {now: "thu+9 12:00"}
+      - {as: nima, see: {plan.state: free, plan.everything: false}}
+
+  - id: PLAN-S09
+    title: The end of the trial is mentioned once to each person, three days before
+    covers: [PLAN-7]
+    start: trio
+    steps:
+      - {now: "thu+3 23:00"}
+      - {as: sara, nowhere: [trial_ending]}
+      - {now: "fri+3 12:00"}
+      - {as: sara, see: {news.0.key: trial_ending, news.0.values.date: "2027-01-25"}}
+      - {as: arash, see: {news.0.key: trial_ending}}
+      - {as: sara, do: seenNews, with: {news: news.0.id}}
+      - {now: "mon+4 09:00"}
+      - {as: sara, nowhere: [trial_ending]}
+      - {as: arash, see: {news.0.key: trial_ending}}

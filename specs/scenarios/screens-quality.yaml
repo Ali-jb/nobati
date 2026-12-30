@@ -1,0 +1,108 @@
+# Quality rules that need a browser: rules/11-quality.md, and the demo bar of rules/09-demo.md.
+#
+# Four values of "check" are used here that README.md does not have yet:
+#   check: download      everything this browser loaded since its first "open", as sent over the
+#                        network and fonts included, is at most 500 KB
+#   check: quick_return  opening the same address again shows the same screen within 1 second
+#   check: own_server    since its first "open" this browser asked no other server for anything
+#   check: installable   the browser offers to install the app: name نوبتی, icons of 192 and 512 px,
+#                        and it opens without browser bars
+#
+# "shows" waits 5 seconds. QUAL-2 allows 10, so QUAL-S50 is stricter than the rule.
+area: screens-quality
+scenarios:
+  - id: QUAL-S50
+    title: What one person changes appears on the other's open screen by itself
+    covers: [QUAL-2]
+    start: trio
+    steps:
+      - {now: "sat 19:00"}
+      - {as: nima, open: /}
+      - {as: nima, shows: [week.nothing]}
+      - {as: arash, do: cantToday, with: {turn: trash@sat}}
+      - {as: nima, shows: [week.offer_title, week.take]}
+
+  - id: QUAL-S51
+    title: The first visit is small
+    covers: [QUAL-3]
+    start: trio
+    steps:
+      - {as: omid, open: /}
+      - {as: omid, shows: [start.create]}
+      - {as: omid, check: download}
+      - {as: sara, open: /}
+      - {as: sara, shows: [tabs.week]}
+      - {as: sara, check: download}
+
+  - id: QUAL-S52
+    title: A later visit shows the last known screen at once, even without a connection
+    covers: [QUAL-3, QUAL-4]
+    start: trio
+    steps:
+      - {now: "sat 19:00"}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.your_turn_tonight, name: سارا}]}
+      - {as: sara, check: quick_return}
+      - {as: sara, offline: true}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.your_turn_tonight, name: سارا}, common.offline]}
+
+  - id: QUAL-S53
+    title: Losing the connection stops the buttons, and its return brings the news
+    covers: [QUAL-4]
+    start: trio
+    steps:
+      - {now: "sat 19:00"}
+      - {as: sara, open: /}
+      - {as: sara, enabled: week.done}
+      - {as: sara, offline: true}
+      - {as: sara, shows: [common.offline, {key: week.your_turn_tonight, name: سارا}]}
+      - {as: sara, disabled: week.done}
+      - {as: sara, disabled: week.cant}
+      - {as: arash, do: cantToday, with: {turn: trash@sat}}
+      - {as: sara, offline: false}
+      - {as: sara, shows: [week.state_offered]}
+      - {as: sara, hides: [common.offline]}
+      - {as: sara, enabled: week.done}
+
+  - id: QUAL-S54
+    title: The app asks no other server for anything
+    covers: [QUAL-5]
+    start: trio
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: tabs.house}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, tap: chores.settings}
+      - {as: sara, shows: [settings.title]}
+      - {as: sara, check: own_server}
+
+  - id: QUAL-S55
+    title: The app can be installed on the home screen
+    covers: [QUAL-6]
+    start: trio
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, check: installable}
+
+  - id: QUAL-S56
+    title: A name with markup in it is shown letter by letter
+    covers: [QUAL-10]
+    start: trio
+    steps:
+      - {as: sara, do: renameMe, with: {name: "<b>سارا</b>"}}
+      - {now: "sat 19:00"}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.your_turn_tonight, name: "<b>سارا</b>"}]}
+
+  - id: QUAL-S57
+    title: The demo bar stands around a sample house and never around a real one
+    covers: [DEMO-8]
+    start: trio
+    steps:
+      - {as: omid, open: /}
+      - {as: omid, tap: start.demo}
+      - {as: omid, shows: [demo.label, demo.next_day, demo.next_week, {key: demo.act_as, name: سارا}, guess.title]}
+      - {as: sara, open: /}
+      - {as: sara, shows: [tabs.week]}
+      - {as: sara, hides: [demo.label, demo.next_day, demo.next_week]}

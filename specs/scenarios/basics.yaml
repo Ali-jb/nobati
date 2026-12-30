@@ -1,0 +1,257 @@
+# Time, commands, text and privacy: the rules of rules/01-basics.md.
+#
+# Date and time values are written as "2026-12-28T19:00", Tehran time without an offset.
+# Nobody can be named by an id that does not exist, so "does not exist" is shown with a turn
+# whose date is far away, such as dishes@mon+9.
+area: basics
+scenarios:
+  # Time
+  - id: BASE-S01
+    title: The house day changes at four in the morning, not at midnight
+    covers: [BASE-1]
+    start: trio
+    steps:
+      - {now: "tue 03:59"}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - {as: arash, see: {time.today: "2026-12-28", turns.trash@mon.state: today, turns.dishes@tue.state: planned}}
+      - {now: "tue 04:00"}
+      - {as: arash, see: {time.today: "2026-12-29", turns.dishes@mon.state: done, turns.trash@mon.state: open, turns.dishes@tue.state: today}}
+
+  - id: BASE-S02
+    title: Two weeks in which nobody opened the app are played day by day and week by week
+    covers: [BASE-3]
+    start: trio
+    steps:
+      - {now: "sat+2 10:00"}
+      # Week 2 gave the split chores to the same people as week 1, so week 3 may not.
+      - as: sara
+        see:
+          turns.toilet@thu+2.owner: nima
+          turns.vacuuming@fri+2.owner: arash
+          turns.trash@sat+2.owner: sara
+          turns.groceries@tue+2.owner: sara
+          turns.kitchen@wed+2.owner: arash
+          turns.dusting@fri+2.owner: nima
+          turns.dishes@sat+2.owner: arash
+          turns.dishes@wed+1.state: open
+          turns.dishes@tue+1: absent
+
+  - id: BASE-S03
+    title: A turn that nobody took moves one day, even when nobody looks for three days
+    covers: [BASE-3]
+    start: trio
+    steps:
+      - {now: "mon 10:00"}
+      - {as: arash, do: cantToday, with: {turn: trash@mon}}
+      - {now: "thu 10:00"}
+      - {as: arash, see: {turns.trash@mon.state: open, turns.trash@mon.date: "2026-12-29", news.0.key: turn_moved}}
+
+  # Commands
+  - id: BASE-S04
+    title: A command with one good and one bad value changes nothing at all
+    covers: [BASE-4]
+    start: trio
+    steps:
+      - {as: sara, do: editHouse, with: {house: خونه‌ی تازه, cat: ببببببببببببببببببببب}, fails: bad_input}
+      - {as: nima, see: {house.name: خونه‌ی سپیدار, house.cat: کوکو}}
+
+  - id: BASE-S05
+    title: Of four taps at the same moment, three turns and one double tap, each turn counts once
+    covers: [BASE-5, BASE-6, GAME-1]
+    start: trio
+    steps:
+      - {now: "wed 19:00"}
+      - together:
+          - {as: nima, do: markDone, with: {turn: dishes@wed}}
+          - {as: nima, do: markDone, with: {turn: dishes@wed}}
+          - {as: nima, do: markDone, with: {turn: kitchen@wed}}
+          - {as: arash, do: markDone, with: {turn: trash@wed}}
+      - {as: sara, see: {room.bar: 3, turns.dishes@wed.state: done, turns.kitchen@wed.state: done, turns.trash@wed.state: done}}
+
+  - id: BASE-S06
+    title: Finishing the list and closing the house can be repeated
+    covers: [BASE-6]
+    start: chores
+    steps:
+      - {as: sara, do: finishChores}
+      - {as: sara, do: finishChores}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, do: everyoneIsHere}
+      - {as: nima, do: everyoneIsHere}
+      - {as: nima, see: {step: guess, house.everyone_is_here: true}}
+
+  - id: BASE-S07
+    title: Accepting twice counts once, and two last yeses at the same moment start the house once
+    covers: [BASE-5, BASE-6]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, see: {draft.accepted: [sara], house.living: false}}
+      - together:
+          - {as: nima, do: acceptSplit}
+          - {as: arash, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: arash, see: {step: home, house.living: true, turns: {count: 15}}}
+
+  - id: BASE-S08
+    title: Saying yes to a change twice counts once, also after it was accepted
+    covers: [BASE-6]
+    start: trio
+    steps:
+      - {as: sara, do: removeChore, with: {chore: dusting}, call: no_dusting}
+      - {as: nima, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: nima, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: sara, see: {changes.no_dusting.accepted: [sara, nima]}}
+      - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: arash, see: {changes: []}}
+
+  - id: BASE-S09
+    title: Asking, taking and doing a turn can each be repeated without a second effect
+    covers: [BASE-6]
+    start: trio_week2
+    steps:
+      - {now: "mon+1 10:00"}
+      - {as: arash, do: cantToday, with: {turn: trash@mon+1}}
+      - {as: arash, do: cantToday, with: {turn: trash@mon+1}}
+      - {as: sara, do: takeTurn, with: {turn: trash@mon+1}}
+      - {as: sara, do: takeTurn, with: {turn: trash@mon+1}}
+      - {as: arash, see: {news: {count: 1}, news.0.key: turn_taken}}
+      # The bar stood at 15, so this turn brings the first item. A second count would show as 1.
+      - {as: sara, do: markDone, with: {turn: trash@mon+1}}
+      - {as: sara, do: markDone, with: {turn: trash@mon+1}}
+      - {as: sara, see: {room.items: [rug], room.bar: 0}}
+
+  - id: BASE-S10
+    title: Thanking twice brings one message, and closing it twice is fine
+    covers: [BASE-6, GAME-7]
+    start: trio_week2
+    steps:
+      - {now: "sun+1 10:00"}
+      - {as: nima, do: sendThanks, with: {recap_member: sara}}
+      - {as: nima, do: sendThanks, with: {recap_member: sara}}
+      - {as: sara, see: {news: {count: 1}}}
+      # At the same moment, so that both name the same message.
+      - together:
+          - {as: sara, do: seenNews, with: {news: news.0.id}}
+          - {as: sara, do: seenNews, with: {news: news.0.id}}
+      - {as: sara, see: {news: []}}
+
+  - id: BASE-S11
+    title: The first check that fails decides the error
+    covers: [BASE-7]
+    start: trio
+    steps:
+      - {as: omid, do: renameMe, with: {name: ""}, fails: not_member}
+      - {as: sara, do: sendThanks, with: {turn: dishes@mon+9, recap_member: nima}, fails: bad_input}
+      - {as: sara, do: markDone, with: {turn: dishes@mon+9}, fails: not_found}
+      - {as: sara, do: markDone, with: {turn: dishes@sun}, fails: not_yours}
+      - {as: nima, do: markDone, with: {turn: dishes@sun}, fails: too_early}
+
+  # Text
+  - id: BASE-S12
+    title: Spaces and Arabic letters are cleaned before a name is used or compared
+    covers: [BASE-8]
+    start: trio
+    steps:
+      - {as: sara, do: renameMe, with: {name: "  علي   كريمي "}}
+      - {as: nima, see: {house.members.sara.name: علی کریمی}}
+      - {as: arash, do: renameMe, with: {name: " نيما  "}, fails: name_taken}
+
+  - id: BASE-S13
+    title: The longest allowed texts are accepted, counted after cleaning
+    covers: [BASE-8]
+    start: house
+    steps:
+      - {as: sara, do: editHouse, with: {house: "  بببببببببببببببببببببببببببببب  ", cat: پپپپپپپپپپپپپپپپپپپپ}}
+      - {as: sara, do: renameMe, with: {name: تتتتتتتتتتتتتتتتتتتت}}
+      - {as: sara, do: addChore, with: {name: سسسسسسسسسسسسسسسسسسسسسسسس}}
+      - {as: sara, do: setCards, with: {cards: [دددددددددددددددددددددددددددددددددددددددد, چای با تو, شام با تو]}}
+      - as: sara
+        see:
+          house.name: بببببببببببببببببببببببببببببب
+          house.cat: پپپپپپپپپپپپپپپپپپپپ
+          me.name: تتتتتتتتتتتتتتتتتتتت
+          chores: {count: 1}
+          cards: {has: دددددددددددددددددددددددددددددددددددددددد}
+
+  - id: BASE-S14
+    title: One letter too many is refused everywhere, and only spaces is empty
+    covers: [BASE-8]
+    start: house
+    steps:
+      - {as: sara, do: editHouse, with: {house: ببببببببببببببببببببببببببببببب}, fails: bad_input}
+      - {as: sara, do: editHouse, with: {cat: پپپپپپپپپپپپپپپپپپپپپ}, fails: bad_input}
+      - {as: sara, do: renameMe, with: {name: تتتتتتتتتتتتتتتتتتتتت}, fails: bad_input}
+      - {as: sara, do: addChore, with: {name: سسسسسسسسسسسسسسسسسسسسسسسسس}, fails: bad_input}
+      - {as: sara, do: setCards, with: {cards: [ددددددددددددددددددددددددددددددددددددددددد, چای با تو, شام با تو]}, fails: bad_input}
+      - {as: sara, do: renameMe, with: {name: "   "}, fails: bad_input}
+
+  - id: BASE-S15
+    title: The API uses plain digits and dates
+    covers: [BASE-9]
+    start: trio
+    steps:
+      - {now: "mon 19:00"}
+      - {as: arash, do: markDone, with: {turn: dishes@mon}}
+      - as: sara
+        see:
+          time.now: "2026-12-28T19:00"
+          time.today: "2026-12-28"
+          time.week_start: "2026-12-26"
+          turns.dishes@mon.date: "2026-12-28"
+          turns.dishes@mon.done_at: "2026-12-28T19:00"
+          room.bar: 1
+
+  # Privacy
+  - id: BASE-S16
+    title: Housemates never see each other's guesses or ratings
+    covers: [BASE-10]
+    start: trio_draft
+    steps:
+      - {as: sara, see: {setup.my_guess: 60, chores.toilet.my_rating: 5}}
+      - {as: sara, nowhere: [45, 35]}
+      # Only sara gave a 5 to toilet and only arash gave 5 to anything else. Nima never used it.
+      - {as: nima, see: {setup.my_guess: 45, chores.toilet.my_rating: 4}}
+      - {as: nima, nowhere: [60, 35, 5]}
+
+  - id: BASE-S17
+    title: Only I know that yesterday's open turn is mine, that I drew a card, and what I am reminded of
+    covers: [BASE-10, GAME-13]
+    start: trio
+    steps:
+      - {now: "tue 20:30"}
+      - {as: arash, do: drawCard, with: {turn: dishes@mon}}
+      - {as: arash, see: {turns.dishes@mon.mine: true, turns.dishes@mon.card: {not: null}, reminder: []}}
+      - as: sara
+        see:
+          turns.dishes@mon.state: open
+          turns.dishes@mon.name: ظرف‌ها
+          turns.dishes@mon.owner: null
+          turns.dishes@mon.mine: false
+          turns.dishes@mon.card: null
+          turns.dishes@mon.can: []
+          reminder: [dishes@tue]
+      - {as: sara, nowhere: [rank, ranking, score, points, credit, totals, missed, missed_turns, open_count, thanks_count]}
+
+  - id: BASE-S18
+    title: My running total is mine, the house only sees one word
+    covers: [BASE-10, GAME-13]
+    start: trio_week2
+    steps:
+      - {as: sara, see: {balance.mine: 65, balance.house: balanced}}
+      - {as: sara, nowhere: [122, 113, 2941, 2727]}
+      - {as: nima, see: {balance.mine: 122}}
+
+  - id: BASE-S19
+    title: Someone from another house can neither see nor touch this one
+    covers: [BASE-11]
+    start: trio
+    steps:
+      - {as: mina, do: createHouse, with: {house: خونه‌ی مینا, name: مینا}}
+      - {as: mina, do: markDone, with: {turn: dishes@sat}, fails: not_found}
+      - {as: mina, do: rate, with: {chore: toilet, value: 1}, fails: not_found}
+      - {as: mina, do: proposeRemoval, with: {member: sara}, fails: not_found}
+      - {as: mina, see: {house.members: {count: 1}, turns: [], chores: []}}
+      - {as: mina, nowhere: [سارا, نیما, آرش, خونه‌ی سپیدار]}

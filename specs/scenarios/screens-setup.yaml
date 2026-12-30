@@ -1,0 +1,408 @@
+# Screens from the start screen to the first agreement. Played in a browser.
+#
+# After another person did something, the screen is opened again, so nothing depends on QUAL-2.
+area: screens
+scenarios:
+  - id: SCREEN-S01
+    title: A new house, from the start screen to the first turn done
+    covers: [SCREEN-1, SCREEN-6, SCREEN-7, SCREEN-8, SCREEN-9, SCREEN-10, SCREEN-11, SCREEN-12, SCREEN-13, SCREEN-14, SCREEN-15, SCREEN-20]
+    start: empty
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: start.create}
+      - {as: sara, fill: {create.house: خونه‌ی سپیدار, create.name: سارا}}
+      - {as: sara, tap: create.submit}
+      - {as: sara, tap: chores.template_roommates}
+      - {as: sara, tap: chores.eat_yes}
+      - {as: sara, shows: [{text: گردگیری}]}
+      - {as: sara, tap: chores.continue}
+      - {as: sara, shows: [invite.title]}
+      - {as: nima, open: /join/house.invite_code}
+      - {as: nima, shows: [{key: join.title, house: خونه‌ی سپیدار}, {key: join.people, n: 1}]}
+      - {as: nima, fill: {join.name: نیما}}
+      - {as: nima, tap: join.submit}
+      - {as: nima, shows: [guess.title]}
+      - {as: nima, do: guess, with: {percent: 40}}
+      - {as: sara, open: /}
+      - {as: sara, tap: invite.everyone}
+      - {as: sara, shows: [guess.title, guess.shared]}
+      - {as: sara, hides: [guess.private]}
+      - {as: sara, slide: {guess.title: 80}}
+      - {as: sara, tap: guess.submit}
+      - {as: sara, shows: [total.over, {text: ۱۲۰٪}]}
+      - {as: sara, tap: total.submit}
+      - {as: sara, tap: {key: rate.value, n: 5}}
+      - {as: sara, tap: rate.next}
+      - {as: sara, tap: {key: rate.value, n: 2}}
+      - {as: sara, tap: rate.next}
+      - {as: sara, tap: {key: rate.value, n: 3}}
+      - {as: sara, tap: rate.next}
+      - {as: sara, tap: {key: rate.value, n: 4}}
+      - {as: sara, tap: rate.next}
+      - {as: sara, tap: {key: rate.value, n: 4}}
+      - {as: sara, tap: rate.next}
+      - {as: sara, tap: {key: rate.value, n: 1}}
+      - {as: sara, tap: rate.finish}
+      - {as: sara, shows: [wait.title]}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: sara, open: /}
+      - {as: sara, shows: [agree.title]}
+      - {as: sara, tap: agree.accept}
+      - {as: sara, shows: [agree.accepted_by_me]}
+      - {as: nima, do: acceptSplit}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{key: week.your_turn_today, name: سارا}, {text: ظرف‌ها}]}
+      - {as: sara, tap: week.done}
+      - {as: sara, shows: [week.done_thanks, common.undo]}
+      - {as: sara, see: {turns.dishes@sat.state: done, turns.dishes@sat.done_by: sara}}
+
+  - id: SCREEN-S02
+    title: The start screen offers a house of my own or the sample house
+    covers: [SCREEN-1, SCREEN-6, SCREEN-11, SCREEN-35]
+    start: empty
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, shows: [common.app, common.tagline, start.create, start.demo, start.join_hint]}
+      - {as: sara, hides: [demo.label, tabs.week]}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: start.demo}
+      - {as: sara, shows: [demo.label, guess.title, guess.private]}
+      # Nima and Arash have guessed already, so the total comes before the rating (SETUP-1).
+      - {as: sara, slide: {guess.title: 60}}
+      - {as: sara, tap: guess.submit}
+      - {as: sara, shows: [total.over, {text: ۱۴۰٪}]}
+
+  - id: SCREEN-S03
+    title: A missing name is explained under the field, and the rest stays filled in
+    covers: [SCREEN-3, SCREEN-7]
+    start: empty
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, tap: start.create}
+      - as: sara
+        shows:
+          - create.title
+          - {text: پشمک}
+          - {text: ملوس}
+          - {text: نخودی}
+          - {key: common.progress, n: 1}
+          - common.back
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, fill: {create.house: خونه‌ی سپیدار}}
+      - {as: sara, tap: {text: نخودی}}
+      - {as: sara, tap: create.submit}
+      - {as: sara, shows: [error.form_name]}
+      - {as: sara, hides: [error.form_house, chores.template]}
+      - {as: sara, fill: {create.name: سارا}}
+      - {as: sara, tap: create.submit}
+      - {as: sara, shows: [chores.template]}
+      - {as: sara, see: {house.name: خونه‌ی سپیدار, house.cat: نخودی, me.name: سارا}}
+
+  - id: SCREEN-S04
+    title: A taken name is refused near the button and does not have to be typed again
+    covers: [SCREEN-1, SCREEN-3, SCREEN-8]
+    start: trio_joined
+    steps:
+      - {as: mina, open: /join/house.invite_code}
+      - {as: mina, shows: [{key: join.title, house: خونه‌ی سپیدار}, {key: join.people, n: 3}, join.submit]}
+      - {as: mina, check: accessibility}
+      - {as: mina, check: fits}
+      - {as: mina, size: [360, 640]}
+      - {as: mina, check: fits}
+      - {as: mina, fill: {join.name: نیما}}
+      - {as: mina, tap: join.submit}
+      - {as: mina, shows: [error.name_taken, join.submit]}
+      - {as: nima, do: renameMe, with: {name: نیما ر}}
+      - {as: mina, tap: join.submit}       # without typing again
+      - {as: mina, shows: [guess.title]}
+      - {as: mina, see: {me.name: نیما}}
+      # The link now leads to my own step, not to the join screen.
+      - {as: mina, open: /join/house.invite_code}
+      - {as: mina, shows: [guess.title]}
+      - {as: mina, hides: [join.submit]}
+
+  - id: SCREEN-S05
+    title: A full house and a bad link say so and offer a house of my own
+    covers: [SCREEN-1, SCREEN-8]
+    start: trio_joined
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: omid, do: joinHouse, with: {code: house.invite_code, name: امید}}
+      - {as: reza, open: /join/house.invite_code}
+      - {as: reza, shows: [join.full, start.create]}
+      - {as: reza, hides: [join.name, join.submit]}
+      - {as: reza, open: /join/no-such-code}
+      - {as: reza, shows: [join.bad_link, start.create]}
+      - {as: reza, hides: [join.name, join.submit]}
+      - {as: reza, tap: start.create}
+      - {as: reza, shows: [create.title]}
+
+  - id: SCREEN-S06
+    title: Two questions make the list, and it can be changed without asking anyone
+    covers: [SCREEN-2, SCREEN-4, SCREEN-9, SCREEN-30]
+    start: house
+    steps:
+      - {as: sara, open: /}
+      - {as: sara, shows: [chores.template, chores.template_roommates, chores.eat_together, chores.eat_yes, {key: common.progress, n: 2}]}
+      - {as: sara, hides: [chores.continue]}
+      - {as: sara, tap: chores.template_couple}
+      - {as: sara, tap: chores.eat_no}
+      - {as: sara, shows: [chores.title, chores.continue, {text: لباس‌شویی}]}
+      - {as: sara, hides: [{text: گردگیری}, chores.settings, tabs.week]}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: {text: سرویس بهداشتی}}
+      - {as: sara, shows: [chore.name, chore.who, common.save]}
+      - {as: sara, hides: [chore.needs_all, chore.suggest]}
+      - {as: sara, tap: common.close}
+      - {as: sara, tap: chores.add}
+      - {as: sara, fill: {chore.name: پنجره‌ها}}
+      # A double tap. If the button were not disabled, the second one would fail with name_taken.
+      - together:
+          - {as: sara, tap: common.save}
+          - {as: sara, tap: common.save}
+      - {as: sara, shows: [{text: پنجره‌ها}, chores.continue]}
+      - {as: sara, hides: [error.name_taken]}
+      - {as: sara, see: {chores: {count: 9}}}
+      - {as: sara, tap: chores.continue}
+      - {as: sara, shows: [invite.title]}
+
+  - id: SCREEN-S07
+    title: Everyone is here can only be said when two people are in
+    covers: [SCREEN-2, SCREEN-10]
+    start: chores
+    steps:
+      - {as: sara, do: finishChores}
+      - {as: sara, open: /}
+      - {as: sara, shows: [invite.title, invite.text, {text: سارا}, {key: common.progress, n: 2}]}
+      - {as: sara, disabled: invite.everyone}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      # The test browser has no sharing of its own, so the button copies.
+      - {as: sara, tap: invite.share}
+      - {as: sara, shows: [invite.copied]}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{text: نیما}]}
+      - {as: sara, enabled: invite.everyone}
+      - {as: sara, tap: invite.everyone}
+      - {as: sara, shows: [guess.title]}
+
+  - id: SCREEN-S08
+    title: After guessing comes rating, and going back undoes nothing
+    covers: [SCREEN-1, SCREEN-2, SCREEN-5, SCREEN-11]
+    start: trio_joined
+    steps:
+      - {as: nima, open: /}
+      - {as: nima, shows: [guess.title, guess.text, guess.private, guess.none, guess.all, {text: ۵۰٪}, {key: common.progress, n: 3}]}
+      - {as: nima, hides: [guess.shared]}
+      - {as: nima, check: accessibility}
+      - {as: nima, check: fits}
+      - {as: nima, size: [360, 640]}
+      - {as: nima, check: fits}
+      - {as: nima, slide: {guess.title: 45}}
+      - {as: nima, shows: [{text: ۴۵٪}]}
+      - {as: nima, tap: guess.submit}
+      - {as: nima, shows: [rate.title, {key: common.progress, n: 4}]}
+      - {as: nima, tap: common.back}
+      - {as: nima, shows: [guess.title, {text: ۴۵٪}]}
+      - {as: nima, see: {step: rate, setup.my_guess: 45}}
+      - {as: nima, tap: guess.submit}
+      - {as: nima, shows: [rate.title]}
+
+  - id: SCREEN-S09
+    title: A total of 100 or less has its own text and names nobody
+    covers: [SCREEN-11, SCREEN-12]
+    start: trio_joined
+    steps:
+      - {as: sara, do: everyoneIsHere}
+      - {as: sara, do: guess, with: {percent: 20}}
+      - {as: nima, do: guess, with: {percent: 25}}
+      - {as: arash, open: /}
+      - {as: arash, slide: {guess.title: 30}}
+      - {as: arash, tap: guess.submit}
+      - {as: arash, shows: [{key: total.label, n: 3}, {text: ۷۵٪}, total.under, total.under_text]}
+      - as: arash
+        hides:
+          - total.over
+          - {text: سارا}
+          - {text: نیما}
+          - {text: ۲۰٪}
+          - {text: ۲۵٪}
+
+  - id: SCREEN-S10
+    title: A total above 100 shows a house for every started 100 and no guesses
+    covers: [SCREEN-2, SCREEN-5, SCREEN-12]
+    start: trio_guessed
+    steps:
+      - {as: sara, open: /}
+      - as: sara
+        shows:
+          - {key: total.label, n: 3}
+          - {text: ۱۴۰٪}
+          - {text: ۱۰۰٪}      # under the first house
+          - {text: ۴۰٪}       # under the second
+          - total.over
+          - total.over_text
+          - {key: common.progress, n: 3}
+      - as: sara
+        hides:
+          - total.under
+          - {text: نیما}
+          - {text: آرش}
+          - {text: ۶۰٪}
+          - {text: ۴۵٪}
+          - {text: ۳۵٪}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: total.submit}
+      - {as: sara, shows: [rate.title]}
+
+  - id: SCREEN-S11
+    title: Rating waits for an answer, and an icon leads back to its chore
+    covers: [SCREEN-2, SCREEN-5, SCREEN-13]
+    start: trio_guessed
+    steps:
+      - {as: sara, do: seenTotal}
+      - {as: sara, open: /}
+      - as: sara
+        shows:
+          - rate.title
+          - rate.private
+          - rate.easy
+          - rate.hate
+          - {text: سرویس بهداشتی}
+          - {key: chore.times_a_week, n: 1}
+          - {key: common.progress, n: 4}
+      - {as: sara, disabled: rate.next}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: {key: rate.value, n: 5}}
+      - {as: sara, enabled: rate.next}
+      - {as: sara, tap: rate.next}
+      - {as: sara, disabled: rate.next}
+      - {as: sara, tap: {text: زباله}}
+      - {as: sara, shows: [{key: chore.times_a_week, n: 3}]}
+      - {as: sara, disabled: rate.next}
+      - {as: sara, tap: {text: سرویس بهداشتی}}
+      - {as: sara, enabled: rate.next}
+      - {as: sara, see: {chores.toilet.my_rating: 5, chores.trash.my_rating: null}}
+      - {as: sara, rates: {vacuuming: 2, trash: 3, groceries: 4, kitchen: 4}}
+      - {as: sara, open: /}
+      - {as: sara, shows: [{text: گردگیری}, rate.finish]}
+      - {as: sara, hides: [rate.next]}
+      - {as: sara, disabled: rate.finish}
+
+  - id: SCREEN-S12
+    title: The wait screen names who has finished and never who is missing
+    covers: [SCREEN-2, SCREEN-14]
+    start: trio_joined
+    steps:
+      - {as: nima, do: guess, with: {percent: 45}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: arash, do: guess, with: {percent: 35}}
+      - {as: arash, rates: {toilet: 4, vacuuming: 3, trash: 2, groceries: 5, kitchen: 3, dusting: 5}}
+      - {as: nima, open: /}
+      - {as: nima, shows: [wait.title, wait.text, {text: آرش}, invite.everyone, {key: common.progress, n: 5}]}
+      - {as: nima, hides: [{text: سارا}]}
+      - {as: nima, check: accessibility}
+      - {as: nima, check: fits}
+      - {as: nima, size: [360, 640]}
+      - {as: nima, check: fits}
+      - {as: nima, tap: invite.everyone}
+      - {as: nima, hides: [invite.everyone]}
+      - {as: nima, shows: [wait.title]}
+      - {as: nima, see: {house.everyone_is_here: true, step: wait}}
+
+  - id: SCREEN-S13
+    title: The agree screen gives names only to the chores that were split
+    covers: [SCREEN-2, SCREEN-15]
+    start: trio_draft
+    steps:
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: sara, open: /}
+      - {as: sara, shows: [agree.title, agree.text, {key: agree.accepted, names: نیما و آرش}, agree.accept, agree.swap, {key: common.progress, n: 5}]}
+      - {as: sara, shows: [{text: جاروبرقی}, {text: گردگیری}], within: sara}
+      - {as: sara, shows: [{text: خرید}, {text: آشپزخونه}], within: nima}
+      - {as: sara, shows: [{text: سرویس بهداشتی}, {text: زباله}], within: arash}
+      - {as: sara, shows: [{text: ظرف‌ها}, chore.daily, {text: اتو}, chore.own], within: agree.not_split}
+      - {as: sara, hides: [agree.changed, agree.accepted_by_me, tabs.week]}
+      - {as: sara, check: accessibility}
+      - {as: sara, check: fits}
+      - {as: sara, size: [360, 640]}
+      - {as: sara, check: fits}
+      - {as: sara, tap: agree.why}
+      - {as: sara, shows: [agree.why_text]}
+      - {as: sara, tap: common.close}
+      - {as: sara, hides: [agree.why_text]}
+      - {as: sara, tap: agree.accept}
+      - {as: sara, shows: [tabs.week, tabs.house, tabs.chores]}
+
+  - id: SCREEN-S14
+    title: Swapping two chores tells everyone until they accept again
+    covers: [SCREEN-15, SCREEN-16]
+    start: trio_draft
+    steps:
+      - {as: nima, do: acceptSplit}
+      - {as: sara, open: /}
+      - {as: sara, tap: agree.swap}
+      - {as: sara, shows: [agree.swap_title, agree.swap_first]}
+      - {as: sara, disabled: agree.swap_submit}
+      - {as: sara, tap: {text: سرویس بهداشتی}, within: agree.swap_first}
+      - {as: sara, shows: [{text: آشپزخونه}, {text: جاروبرقی}], within: agree.swap_second}
+      # The toilet is Arash's, and so is the trash.
+      - {as: sara, hides: [{text: زباله}], within: agree.swap_second}
+      - {as: sara, tap: {text: آشپزخونه}, within: agree.swap_second}
+      - {as: sara, tap: agree.swap_submit}
+      - {as: sara, shows: [agree.changed, agree.accept]}
+      - {as: sara, hides: [agree.swap_title]}
+      - {as: sara, see: {draft.owners.toilet: nima, draft.owners.kitchen: arash, draft.accepted: []}}
+      - {as: nima, open: /}
+      - {as: nima, shows: [agree.changed, agree.accept]}
+      - {as: nima, shows: [{text: سرویس بهداشتی}], within: nima}
+      - {as: nima, tap: agree.accept}
+      - {as: nima, shows: [agree.accepted_by_me]}
+      - {as: nima, hides: [agree.changed, agree.accept]}
+
+  - id: SCREEN-S15
+    title: Someone moves in, and the house sees it as a change that needs an answer
+    covers: [SCREEN-1, SCREEN-8, SCREEN-14, SCREEN-29, SCREEN-34]
+    start: trio
+    steps:
+      - {as: mina, open: /join/house.invite_code}
+      - {as: mina, fill: {join.name: مینا}}
+      - {as: mina, tap: join.submit}
+      # Someone who arrives in a living house does not guess.
+      - {as: mina, shows: [rate.title]}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: mina, open: /}
+      - {as: mina, tap: agree.accept}
+      - {as: mina, shows: [wait.arriving]}
+      - {as: mina, hides: [tabs.week, wait.text]}
+      - {as: sara, open: /}
+      - {as: sara, shows: [tabs.week, tabs.needs_you]}
+      - {as: sara, tap: tabs.chores}
+      - {as: sara, shows: [chores.your_opinion]}
+      - {as: sara, tap: {key: agree.move_in, name: مینا}}
+      - {as: sara, shows: [{key: agree.move_in, name: مینا}, agree.accept, agree.swap]}
+      - {as: sara, hides: [agree.title]}
+      - {as: sara, tap: agree.accept}
+      - {as: sara, shows: [agree.accepted_by_me]}
+      - {as: sara, open: /}
+      - {as: sara, shows: [tabs.week]}
+      - {as: sara, hides: [tabs.needs_you]}

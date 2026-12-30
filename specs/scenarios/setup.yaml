@@ -1,0 +1,253 @@
+# Setup: rules/04-setup.md
+#
+# Owners used here were calculated with docs/research/split-simulation.js:
+#   If Sara rates vacuuming 5 instead of 2, a new first draft would give her toilet and Arash vacuuming.
+#   If she does so in week 1 and everything in week 1 is done, week 2 gives her toilet and Arash
+#   vacuuming. With her old rating it would give Nima toilet and Sara vacuuming.
+area: setup
+scenarios:
+
+  # What to do next
+
+  - id: SETUP-S01
+    title: First the chore list, then the creator invites while the others already guess
+    covers: [SETUP-1]
+    start: chores
+    steps:
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, see: {step: chores}}
+      - {as: nima, see: {step: chores}}
+      - {as: sara, do: finishChores}
+      - {as: sara, see: {step: invite}}
+      - {as: nima, see: {step: guess}}
+
+  - id: SETUP-S02
+    title: After the total come rating, waiting and agreeing
+    covers: [SETUP-1, SETUP-5]
+    start: trio_guessed
+    steps:
+      - {as: sara, see: {step: total}}
+      - {as: sara, do: seenTotal}
+      - {as: sara, see: {step: rate}}
+      - {as: nima, see: {step: total}}
+      - {as: sara, rates: {toilet: 5, vacuuming: 2, trash: 3, groceries: 4, kitchen: 4, dusting: 1}}
+      - {as: sara, see: {step: wait, setup.finished: [sara]}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: arash, rates: {toilet: 4, vacuuming: 3, trash: 2, groceries: 5, kitchen: 3, dusting: 5}}
+      - {as: sara, see: {step: agree}}
+
+  - id: SETUP-S03
+    title: Someone can guess and rate while the house is still open, and then waits
+    covers: [SETUP-1]
+    start: trio_joined
+    steps:
+      - {as: nima, do: guess, with: {percent: 45}}
+      - {as: nima, see: {step: rate}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: nima, see: {step: wait}}
+
+  - id: SETUP-S04
+    title: If the creator leaves, the person who joined next takes over inviting
+    covers: [SETUP-1]
+    start: trio_joined
+    steps:
+      - {as: nima, see: {step: guess}}
+      - {as: sara, do: leaveHouse}
+      - {as: nima, see: {step: invite}}
+      - {as: arash, see: {step: guess}}
+
+  - id: SETUP-S05
+    title: An arriving member rates, agrees and waits, while the others stay at home
+    covers: [SETUP-1, HOUSE-13]
+    start: trio
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, see: {step: rate}}
+      - {as: sara, see: {step: home}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      - {as: mina, see: {step: agree}}
+      - {as: mina, do: acceptSplit}
+      - {as: mina, see: {step: wait}}
+      - {as: sara, see: {step: home}}
+
+  # Guessing
+
+  - id: SETUP-S06
+    title: A guess is 0 to 100 in steps of 5
+    covers: [SETUP-2]
+    start: trio_joined
+    steps:
+      - {as: nima, do: guess, with: {percent: 42}, fails: bad_input}
+      - {as: nima, do: guess, with: {percent: 105}, fails: bad_input}
+      - {as: nima, do: guess, with: {percent: -5}, fails: bad_input}
+      - {as: nima, do: guess, with: {percent: 0}}
+      - {as: nima, see: {setup.my_guess: 0}}
+      - {as: nima, do: guess, with: {percent: 100}}
+      - {as: nima, see: {setup.my_guess: 100}}
+
+  - id: SETUP-S07
+    title: A guess can be changed until the last person has guessed
+    covers: [SETUP-2, SETUP-3]
+    start: trio_joined
+    steps:
+      - {as: sara, do: everyoneIsHere}
+      - {as: sara, do: guess, with: {percent: 60}}
+      - {as: sara, do: guess, with: {percent: 55}}
+      - {as: nima, do: guess, with: {percent: 45}}
+      - {as: sara, see: {setup.my_guess: 55, setup.total: null}}
+      - {as: arash, do: guess, with: {percent: 35}}
+      - {as: sara, see: {setup.total: 135}}
+      - {as: sara, do: guess, with: {percent: 50}, fails: not_possible}
+
+  - id: SETUP-S08
+    title: Before everyone is here, nobody sees any number but their own
+    covers: [SETUP-3]
+    start: trio_joined
+    steps:
+      - {as: sara, do: guess, with: {percent: 60}}
+      - {as: nima, do: guess, with: {percent: 45}}
+      - {as: arash, do: guess, with: {percent: 35}}
+      - {as: sara, see: {setup.my_guess: 60, setup.total: null}}
+      - {as: sara, nowhere: [45, 35, 140]}
+      - {as: nima, do: everyoneIsHere}
+      - {as: sara, see: {setup.total: 140}}
+
+  - id: SETUP-S09
+    title: The total stays the same when someone leaves
+    covers: [SETUP-4]
+    start: trio_guessed
+    steps:
+      - {as: arash, do: leaveHouse}
+      - {as: sara, see: {house.members: {count: 2}, setup.total: 140}}
+
+  - id: SETUP-S10
+    title: Someone who joins after the total is not asked to guess, so nobody can work out their number
+    covers: [SETUP-1, SETUP-4, HOUSE-9]
+    start: trio_guessed
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, see: {step: total, setup.total: 140, setup.total_people: 3}}
+      - {as: mina, do: guess, with: {percent: 50}, fails: not_possible}
+      - {as: mina, do: seenTotal}
+      - {as: mina, see: {step: rate}}
+      - {as: sara, see: {setup.total: 140, house.everyone_is_here: false}}
+
+  - id: SETUP-S11
+    title: Nobody can skip ahead to a total or a draft that is not there
+    covers: [SETUP-5, SETUP-10, SETUP-11]
+    start: trio_joined
+    steps:
+      - {as: nima, do: seenTotal, fails: not_possible}
+      - {as: nima, do: acceptSplit, fails: not_possible}
+      - {as: nima, do: swapDraft, with: {a: toilet, b: trash}, fails: not_possible}
+
+  # Rating
+
+  - id: SETUP-S12
+    title: A rating is 1 to 5, and only for chores that the app gives out
+    covers: [SETUP-6]
+    start: trio_guessed
+    steps:
+      - {as: sara, do: rate, with: {chore: toilet, value: 0}, fails: bad_input}
+      - {as: sara, do: rate, with: {chore: toilet, value: 6}, fails: bad_input}
+      - {as: sara, do: rate, with: {chore: dishes, value: 3}, fails: bad_input}
+      - {as: sara, do: rate, with: {chore: ironing, value: 3}, fails: bad_input}
+      - {as: sara, do: rate, with: {chore: toilet, value: 5}}
+      - {as: sara, see: {chores.toilet.my_rating: 5}}
+
+  - id: SETUP-S13
+    title: A new rating in a living house changes the next split, not this week
+    covers: [SETUP-6]
+    start: trio
+    steps:
+      - {as: sara, do: rate, with: {chore: vacuuming, value: 5}}
+      - {as: sara, see: {chores.vacuuming.my_rating: 5, turns.vacuuming@fri.owner: sara, turns.toilet@thu.owner: arash}}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.vacuuming@fri+1.owner: arash, turns.toilet@thu+1.owner: sara}}
+
+  # Agreeing
+
+  - id: SETUP-S14
+    title: The draft appears with the last rating and gives every chore to one person
+    covers: [SETUP-7]
+    start: trio_guessed
+    steps:
+      - {as: sara, rates: {toilet: 5, vacuuming: 2, trash: 3, groceries: 4, kitchen: 4, dusting: 1}}
+      - {as: nima, rates: {toilet: 4, vacuuming: 4, trash: 1, groceries: 3, kitchen: 2, dusting: 3}}
+      - {as: arash, rates: {toilet: 4, vacuuming: 3, trash: 2, groceries: 5, kitchen: 3}}
+      - {as: sara, see: {draft: null}}
+      - {as: arash, rates: {dusting: 5}}
+      - {as: sara, see: {draft.starts: "2026-12-26", draft.owners.toilet: arash, draft.owners.vacuuming: sara, draft.owners.trash: arash, draft.owners.groceries: nima, draft.owners.kitchen: nima, draft.owners.dusting: sara, draft.owners.dishes: absent}}
+
+  - id: SETUP-S15
+    title: A house with only daily chores skips rating, but still agrees
+    covers: [SETUP-8]
+    start: house
+    steps:
+      - {as: sara, do: addChore, with: {name: ظرف‌ها, icon: dishes, type: daily}}
+      - {as: sara, do: finishChores}
+      - {as: nima, do: joinHouse, with: {code: house.invite_code, name: نیما}}
+      - {as: sara, do: everyoneIsHere}
+      - {as: sara, do: guess, with: {percent: 60}}
+      - {as: nima, do: guess, with: {percent: 60}}
+      - {as: sara, do: seenTotal}
+      - {as: sara, see: {step: agree, draft.accepted: [], house.living: false}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: sara, see: {house.living: true, step: home, turns.dishes@sat.owner: sara}}
+
+  - id: SETUP-S16
+    title: Changing a rating does not touch the open draft
+    covers: [SETUP-9]
+    start: trio_draft
+    steps:
+      - {as: nima, do: acceptSplit}
+      - {as: sara, do: rate, with: {chore: vacuuming, value: 5}}
+      - {as: sara, see: {chores.vacuuming.my_rating: 5, draft.owners.vacuuming: sara, draft.owners.toilet: arash, draft.accepted: [nima]}}
+
+  - id: SETUP-S17
+    title: Everyone sees who has accepted, and the house is not living before the last yes
+    covers: [SETUP-10, SETUP-12]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, see: {draft.accepted: {has: sara}, house.living: false, turns: {count: 0}}}
+      - {as: arash, see: {draft.accepted: {has: nima}}}
+      - {as: arash, do: acceptSplit}
+      - {as: sara, see: {house.living: true, step: home, draft: null}}
+
+  - id: SETUP-S18
+    title: A swap exchanges two owners, clears every acceptance and is what the first week uses
+    covers: [SETUP-11, SETUP-12]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: sara, do: swapDraft, with: {a: toilet, b: vacuuming}}
+      - {as: nima, see: {draft.owners.toilet: sara, draft.owners.vacuuming: arash, draft.owners.trash: arash, draft.accepted: []}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: nima, see: {turns.toilet@thu.owner: sara, turns.vacuuming@fri.owner: arash}}
+
+  - id: SETUP-S19
+    title: Two chores of the same person cannot be swapped
+    covers: [SETUP-11]
+    start: trio_draft
+    steps:
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: swapDraft, with: {a: toilet, b: trash}, fails: bad_input}
+      - {as: sara, see: {draft.accepted: [sara]}}
+
+  - id: SETUP-S20
+    title: A house that starts in the middle of a week gets turns from today on
+    covers: [SETUP-12]
+    start: trio_draft
+    steps:
+      - {now: "mon 10:00"}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: arash, do: acceptSplit}
+      - {as: sara, see: {turns.dishes@mon.owner: sara, turns.dishes@mon.state: today, turns.trash@mon.owner: arash, turns.toilet@thu.state: planned, turns.trash@sat: absent, turns.dishes@sun: absent}}
