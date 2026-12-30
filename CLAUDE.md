@@ -26,6 +26,7 @@ Specs first, tests as data, disposable code. `specs/` defines all behaviour. `ap
 | Commits, branches | `CONTRIBUTING.md` |
 | Docker, settings | `docs/engineering/deployment.md` |
 | Why something is so | `docs/decisions.md`, `docs/product-spec.md` |
+| Planning the next version | `docs/next-versions.md` |
 
 If documents disagree, the specs win on behaviour, the design system on looks and the brand book on words. Tell the founder.
 
