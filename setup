@@ -1,0 +1,12 @@
+#!/bin/sh
+# Prepares a computer for development. Safe to run again. Running the app only needs Docker.
+set -e
+cd "$(dirname "$0")"
+git config core.hooksPath .githooks
+git config merge.ff only
+git config pull.rebase true
+cd app
+[ -x .venv/bin/uv ] || { python3 -m venv .venv && .venv/bin/pip install -q --disable-pip-version-check uv; }
+.venv/bin/uv sync -q
+[ ! -f web/package-lock.json ] || (cd web && npm ci --silent --no-audit --no-fund)
+echo "ready"

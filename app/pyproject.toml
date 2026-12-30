@@ -1,0 +1,52 @@
+[project]
+name = "nobati"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["fastapi", "uvicorn", "pymongo", "pyyaml"]
+
+[dependency-groups]
+dev = ["uv", "ruff", "pyright", "import-linter", "httpx", "playwright"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+src = ["server", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # Persian letters are not typing mistakes here
+  "RUF012",                      # Pydantic copies default lists for every object
+]
+
+[tool.pyright]
+include = ["server", "tests"]
+extraPaths = ["server"]
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+
+# Modules use each other only through api.py, and dependencies point one way.
+[tool.importlinter]
+root_package = "nobati"
+
+[[tool.importlinter.contracts]]
+name = "The shell uses modules, modules use core, never the other way round"
+type = "layers"
+layers = ["nobati.shell", "nobati.modules", "nobati.core"]
+
+[[tool.importlinter.contracts]]
+name = "Dependencies between modules point one way"
+type = "layers"
+layers = [
+  "nobati.modules.demo",
+  "nobati.modules.game",
+  "nobati.modules.week",
+  "nobati.modules.setup",
+  "nobati.modules.chores",
+  "nobati.modules.house",
+  "nobati.modules.plan",
+  "nobati.modules.split",
+]
