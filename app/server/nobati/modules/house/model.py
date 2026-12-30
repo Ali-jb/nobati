@@ -1,30 +1,28 @@
 from datetime import datetime
 from typing import ClassVar
 
-from pydantic import BaseModel
-
-from ...core import Part
+from ...core import Part, Record
 
 
-class Member(BaseModel):
+class Member(Record):
     id: str
     name: str
     colour: str
     status: str = "active"  # or "arriving"
 
 
-class Device(BaseModel):
+class Device(Record):
     hash: str  # the secret itself is only in the browser's cookie
     member: str
 
 
-class MoveCode(BaseModel):
+class MoveCode(Record):
     hash: str
     member: str
     until: datetime
 
 
-class Former(BaseModel):
+class Former(Record):
     id: str
     name: str
 

@@ -1,19 +1,17 @@
 """Where houses are kept. One document per house, so a command is saved completely or not at all (BASE-4)."""
 
 import copy
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 from pymongo import AsyncMongoClient, ReturnDocument
 from pymongo.errors import PyMongoError
 
-from ..core.time import TEHRAN
-
 type Document = dict[str, Any]
 
 # How a house can be found without its id. The values are places in the document.
 KEYS = {"invite": "house.invite", "device": "house.devices.hash", "move_code": "house.move_codes.hash"}
-KEPT_TRIES = 10
+TRIES_KEPT = timedelta(hours=1)  # in real time, also when tests set the clock
 
 
 class Storage(Protocol):
@@ -25,8 +23,11 @@ class Storage(Protocol):
         ...
 
     async def delete(self, document: Document) -> bool: ...
-    async def wrong_tries(self, address: str) -> list[datetime]: ...
-    async def add_wrong_try(self, address: str, at: datetime) -> None: ...
+    async def add_try(self, address: str, name: str, at: datetime) -> list[datetime]:
+        """Notes a try with a code, and returns the times of those before it. One step, so none is missed."""
+        ...
+
+    async def remove_try(self, address: str, name: str) -> None: ...
 
 
 class Memory:
@@ -34,7 +35,7 @@ class Memory:
 
     def __init__(self) -> None:
         self.houses: dict[str, Document] = {}
-        self.tries: dict[str, list[datetime]] = {}
+        self.tries: dict[str, list[tuple[str, datetime]]] = {}
 
     async def ready(self) -> bool:
         return True
@@ -61,11 +62,14 @@ class Memory:
         del self.houses[document["_id"]]
         return True
 
-    async def wrong_tries(self, address: str) -> list[datetime]:
-        return list(self.tries.get(address, []))
+    async def add_try(self, address: str, name: str, at: datetime) -> list[datetime]:
+        before = self.tries.setdefault(address, [])
+        times = [t for _, t in before]
+        before.append((name, at))
+        return times
 
-    async def add_wrong_try(self, address: str, at: datetime) -> None:
-        self.tries[address] = [*self.tries.get(address, []), at][-KEPT_TRIES:]
+    async def remove_try(self, address: str, name: str) -> None:
+        self.tries[address] = [t for t in self.tries.get(address, []) if t[0] != name]
 
     def _is_current(self, document: Document) -> bool:
         stored = self.houses.get(document["_id"])
@@ -115,17 +119,17 @@ class Mongo:
         result = await self.houses.delete_one({"_id": document["_id"], "version": document["version"]})
         return result.deleted_count == 1
 
-    async def wrong_tries(self, address: str) -> list[datetime]:
-        found = await self.tries.find_one({"_id": address})
-        return found["at"] if found else []
-
-    async def add_wrong_try(self, address: str, at: datetime) -> None:
-        await self.tries.find_one_and_update(
-            {"_id": address},
-            {
-                "$push": {"at": {"$each": [at], "$slice": -KEPT_TRIES}},
-                "$set": {"expires": at - TEHRAN + timedelta(hours=1)},  # Mongo compares with UTC
-            },
-            upsert=True,
-            return_document=ReturnDocument.AFTER,
+    async def add_try(self, address: str, name: str, at: datetime) -> list[datetime]:
+        change = {
+            "$push": {"tries": {"name": name, "at": at}},
+            "$set": {"expires": datetime.now(UTC) + TRIES_KEPT},
+        }
+        found = await self.tries.find_one_and_update(
+            {"_id": address}, change, upsert=True, return_document=ReturnDocument.AFTER
         )
+        tries = found["tries"] if found else []
+        names = [t["name"] for t in tries]
+        return [t["at"] for t in tries[: names.index(name)]]
+
+    async def remove_try(self, address: str, name: str) -> None:
+        await self.tries.update_one({"_id": address}, {"$pull": {"tries": {"name": name}}})

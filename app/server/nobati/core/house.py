@@ -11,10 +11,14 @@ from pydantic import BaseModel, ConfigDict
 from .time import house_day, week_start
 
 
-class Part(BaseModel):
-    """What one module remembers about a house. Only that module may change it."""
+class Record(BaseModel):
+    """Saved data. Keeps fields it does not know, so an older version never erases what a newer one saved."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="allow")
+
+
+class Part(Record):
+    """What one module remembers about a house. Only that module may change it."""
 
 
 @dataclass

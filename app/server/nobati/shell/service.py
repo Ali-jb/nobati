@@ -6,7 +6,7 @@ import random
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ..core import House, Moment, Refused
@@ -15,11 +15,13 @@ from ..modules.house.model import Device, HousePart
 from . import modules
 from .contract import contract
 from .inputs import checked
-from .storage import KEPT_TRIES, Document, Storage
+from .storage import Document, Storage
 
 SAVE_ATTEMPTS = 20  # members of one house who act at the same moment
+WRONG_TRIES = 10
 TRIES_WITHIN = BLOCKED_FOR = timedelta(minutes=10)
-SAMPLE_KEPT = timedelta(days=7)
+USE_NOTED = timedelta(hours=1)  # a sample house notes its use at most this often
+SAMPLE_KEPT = timedelta(days=7) + USE_NOTED
 CODE_LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"  # without letters that look alike
 
 OPEN = {name for name, c in contract()["commands"].items() if c.get("open")}
@@ -96,15 +98,21 @@ class Service:
             return await self._as_member(command, data, secret)
         if command not in modules.COMMANDS:
             raise NotBuilt(command)
-        uses_code = "slow_down" in contract()["commands"][command]["fails"]
-        if uses_code and await self._is_blocked(address):
-            raise Refused("slow_down")
+        if "slow_down" not in contract()["commands"][command]["fails"]:
+            return await self._open(command, checked(command, data), secret)
+        # The try is noted before the code is looked up, so many tries at once cannot slip through (QUAL-8).
+        name, wrong = secrets.token_hex(6), False
+        before = await self.storage.add_try(hashed(address), name, self.real())
         try:
+            if self._too_many(before):
+                raise Refused("slow_down")
             return await self._open(command, checked(command, data), secret)
         except Refused as refused:
-            if uses_code and refused.code == "bad_link":
-                await self.storage.add_wrong_try(hashed(address), self.real())
+            wrong = refused.code == "bad_link"
             raise
+        finally:
+            if not wrong:
+                await self.storage.remove_try(hashed(address), name)
 
     async def _as_member(self, command: str, data: Any, secret: str | None) -> Answer:
         for _ in range(SAVE_ATTEMPTS):
@@ -124,6 +132,7 @@ class Service:
             visit.me = gives.pop("me", visit.me)  # actAs answers as someone else
             visit.now = self.moment(visit.house)  # skipDay moves the clock
             modules.catch_up(visit.house, visit.now, self._moments(visit.house))
+            here = visit.house[HousePart]  # restartDemo makes everything new
             if await (self._save(visit) if here.members else self.storage.delete(visit.document)):
                 still_here = any(m.id == visit.me for m in here.members)
                 return Answer(modules.view(visit.house, visit.me, visit.now) if still_here else None, gives)
@@ -157,7 +166,10 @@ class Service:
             me = (act(house, "", data, now) or {})["me"]
             new_secret = secrets.token_urlsafe(24)
             house[HousePart].devices.append(Device(hash=hashed(new_secret), member=me))
+            if house[HousePart].sample:
+                house[HousePart].used = self.real()
             now = self.moment(house)  # a sample house may have set its own clock
+            modules.catch_up(house, now, self._moments(house))
             visit = Visit(document or {"_id": house.id, "version": 0}, house, me, now, True)
             if document is None:
                 await self.storage.add(self._written(visit))
@@ -184,7 +196,7 @@ class Service:
             if here.used and self.real() - here.used > SAMPLE_KEPT:
                 await self.storage.delete(document)
                 return None
-            if not here.used or self.real() - here.used > timedelta(hours=1):
+            if not here.used or self.real() - here.used > USE_NOTED:
                 here.used, changed = self.real(), True
         now = self.moment(house)
         changed = modules.catch_up(house, now, self._moments(house)) or changed
@@ -209,10 +221,16 @@ class Service:
 
     def _written(self, visit: Visit) -> Document:
         house = visit.house
-        document = {"_id": house.id, "version": visit.document["version"], "begun": house.begun.isoformat()}
+        known = {_key(kind) for kind in modules.PARTS} | {"expires"}
+        document = {
+            k: v for k, v in visit.document.items() if k not in known
+        }  # sections of a newer version stay
+        document |= {"_id": house.id, "begun": house.begun.isoformat()}
         document |= {_key(kind): part.model_dump(mode="json") for kind, part in house.parts.items()}
-        if (used := house[HousePart].used) is not None:
-            document["expires"] = used + SAMPLE_KEPT + timedelta(days=1) - TEHRAN  # Mongo cleans up in UTC
+        if house[HousePart].sample:
+            document["expires"] = (
+                datetime.now(UTC) + SAMPLE_KEPT + timedelta(days=1)
+            )  # Mongo cleans up by itself
         return document
 
     def _moments(self, house: House) -> Callable[[datetime], Moment]:
@@ -223,16 +241,18 @@ class Service:
 
     # Too many wrong codes (QUAL-8), and the test clock (QUAL-16)
 
-    async def _is_blocked(self, address: str) -> bool:
-        tries = await self.storage.wrong_tries(hashed(address))
-        many = len(tries) >= KEPT_TRIES and tries[-1] - tries[0] <= TRIES_WITHIN
-        return many and self.real() < tries[-1] + BLOCKED_FOR
+    def _too_many(self, before: list[datetime]) -> bool:
+        if len(before) < WRONG_TRIES:
+            return False
+        first, last = before[-WRONG_TRIES], before[-1]
+        return last - first <= TRIES_WITHIN and self.real() < last + BLOCKED_FOR
 
     def _set_clock(self, data: Any) -> Answer:
         if not self.test_mode:
             raise Refused("not_found")
         try:
-            self.test_time = datetime.fromisoformat(checked("testClock", data)["now"])
+            time = datetime.fromisoformat(checked("testClock", data)["now"])
+            self.test_time = time.astimezone(UTC).replace(tzinfo=None) + TEHRAN if time.tzinfo else time
         except ValueError:
             raise Refused("bad_input") from None
         return Answer(None)

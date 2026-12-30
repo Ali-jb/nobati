@@ -19,6 +19,8 @@ from .storage import Memory, Mongo
 
 COOKIE = "device"
 COOKIE_LASTS = 400 * 24 * 3600  # seconds; browsers allow no longer
+RENEWED = "renewed"  # there for a month after the device cookie was last extended
+RENEW_AFTER = 30 * 24 * 3600
 LARGEST_BODY = 20_000  # bytes
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
@@ -50,6 +52,10 @@ def create_app(settings: Settings) -> FastAPI:
     def address(request: Request) -> str:
         named = request.headers.get(settings.client_ip_header) if settings.client_ip_header else None
         return named or (request.client.host if request.client else "")
+
+    def remember(response: Response, secret: str) -> None:
+        for name, value, lasts in ((COOKIE, secret, COOKIE_LASTS), (RENEWED, "1", RENEW_AFTER)):
+            response.set_cookie(name, value, max_age=lasts, httponly=True, samesite="lax", secure=secure)
 
     @app.middleware("http")
     async def every_request(request: Request, call_next) -> Response:
@@ -83,10 +89,14 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.get("/api/view")
     async def view(request: Request) -> JSONResponse:
+        secret = request.cookies.get(COOKIE)
         try:
-            return answer({"view": await service.view(request.cookies.get(COOKIE))})
+            response = answer({"view": await service.view(secret)})
         except Refused as refused:
             return refuse(refused.code)
+        if secret and RENEWED not in request.cookies:
+            remember(response, secret)  # there is no login, so someone who keeps coming is never forgotten
+        return response
 
     @app.post("/api/{command}")
     async def run(command: str, request: Request) -> JSONResponse:
@@ -108,9 +118,7 @@ def create_app(settings: Settings) -> FastAPI:
             return answer({"error": "not_built"}, 501)
         response = answer({"view": result.view, **result.gives})
         if result.new_secret:
-            response.set_cookie(
-                COOKIE, result.new_secret, max_age=COOKIE_LASTS, httponly=True, samesite="lax", secure=secure
-            )
+            remember(response, result.new_secret)
         elif command == "leaveHouse":
             response.delete_cookie(COOKIE, httponly=True, samesite="lax", secure=secure)
         return response

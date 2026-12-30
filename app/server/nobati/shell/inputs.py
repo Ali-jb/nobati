@@ -1,14 +1,16 @@
-"""Checks the shape of a command's input against specs/api.yaml. Lengths and meaning are up to the modules."""
+"""Checks a command's input against specs/api.yaml and cleans its texts (BASE-8). Modules decide the rest."""
 
 from collections.abc import Callable
 from typing import Any
 
 from ..core import Refused
+from ..core.text import CARD, CAT_NAME, CHORE_NAME, HOUSE_NAME, MEMBER_NAME, clean
 from .contract import contract
 
 ICONS = "dishes|cooking|toilet|vacuuming|trash|groceries|kitchen|dusting|ironing|laundry|other"
 ITEMS = "rug|shelf|lamp|plant|frame|samovar|tea"
-LONGEST = 500  # characters; every text has its own, much lower limit in BASE-8
+LONGEST = 500  # characters, before cleaning
+CODE = 40
 
 
 def _one_of(written: str) -> Callable[[Any], bool]:
@@ -53,4 +55,19 @@ def checked(command: str, data: Any) -> dict[str, Any]:
             raise Refused("bad_input")
         if not _fits(shape.removeprefix("optional "), data[name]):
             raise Refused("bad_input")
-    return data
+    return {name: _cleaned(command, name, value) for name, value in data.items()}
+
+
+def _cleaned(command: str, name: str, value: Any) -> Any:
+    match name:
+        case "house":
+            return clean(value, HOUSE_NAME)
+        case "cat":
+            return clean(value, CAT_NAME, may_be_empty=True)  # HOUSE-1
+        case "name":
+            return clean(value, CHORE_NAME if command in ("addChore", "editChore") else MEMBER_NAME)
+        case "cards":
+            return [clean(card, CARD) for card in value]
+        case "code":
+            return clean(value, CODE).lower()  # phones like to start with a capital letter
+    return value
