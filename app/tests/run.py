@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import fcntl
 import io
 import os
 import subprocess
@@ -220,9 +221,26 @@ def db(items: list[dict[str, Any]]) -> str:
     return f"db ok: {len(results)} scenarios, {timed('db', started)}"
 
 
+def build_screens() -> None:
+    """The browser plays the built screens, so they must never be older than what they are built from."""
+    web, built = APP / "web", APP / "web" / "dist" / "index.html"
+    folders = [web / "src", web / "public", web / "scripts", ROOT / "docs" / "design"]
+    sources = [p for folder in folders for p in folder.rglob("*") if p.is_file()]
+    sources += [*web.glob("*.*"), SPECS / "api.yaml", SPECS / "copy.fa.yaml"]
+    with (LOG.parent / "build.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # two checks at the same time build once
+        generated = web / "src" / "gen"  # written by the build itself
+        newest = max(p.stat().st_mtime for p in sources if generated not in p.parents)
+        if built.exists() and built.stat().st_mtime > newest:
+            return
+        done = subprocess.run(["npm", "run", "--silent", "build"], cwd=web, capture_output=True, text=True)
+        if done.returncode:
+            said = (done.stdout + done.stderr).splitlines()
+            raise Stop("\n".join(["screens: the build failed", *said[-7:]]))
+
+
 def screens(items: list[dict[str, Any]]) -> str:
-    if not (TESTS / "browser.py").exists():
-        return "screens: not built yet"
+    build_screens()
     return run("screens", [i for i in items if i["layer"] == "screens"])
 
 
@@ -262,6 +280,8 @@ def one(item: dict[str, Any]) -> str:
 
         if needs_db(item):
             return f"{item['id']}: needs MongoDB, played only by ./check db"
+    if item["layer"] == "screens":
+        build_screens()
     [result] = play_all([item])
     lines = [f"  {s}" for s in result["steps"]]
     if result["error"]:
@@ -304,7 +324,7 @@ def main(args: list[str]) -> str:
         specs()
         return run("api", area)
     if area := [i for i in of["screens"] if i["area"] == what]:
-        return run("screens", area)
+        return screens(area)
     raise Stop(USAGE)
 
 

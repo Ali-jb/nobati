@@ -642,6 +642,7 @@ class BrowserDriver:
         checks = {
             "accessibility": self._accessibility,
             "fits": self._fits,
+            "keyboard": self._keyboard,
             "download": self._download,
             "quick_return": self._quick_return,
             "own_server": self._own_server,
@@ -675,6 +676,31 @@ class BrowserDriver:
             return await page.evaluate(PAGE_JS, {"op": "fits", "width": size["width"]})
 
         await self._until(person, "fits", attempt)
+
+    async def _keyboard(self, person: _Person, page: Page) -> None:
+        """One round with the Tab key. A hidden input counts as its label, which is what people see."""
+        await page.evaluate("() => { document.activeElement?.blur(); window.scrollTo(0, 0) }")
+        reached = 0
+        for _ in range(100):
+            await page.keyboard.press("Tab")
+            found = await page.evaluate(
+                """async () => {
+                    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                    const focused = document.activeElement;
+                    if (!focused || focused === document.body) return null;
+                    const e = focused.closest('label') || focused, r = e.getBoundingClientRect();
+                    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                    return {name: (e.getAttribute('aria-label') || e.innerText || e.tagName).slice(0, 40),
+                            free: !!top && (e.contains(top) || top.contains(e))};
+                }"""
+            )
+            if found is None:
+                break
+            reached += 1
+            if not found["free"]:
+                await self._fail(person, f"keyboard: {found['name']!r} has the focus but is covered")
+        if not reached:
+            await self._fail(person, "keyboard: the Tab key reaches nothing")
 
     async def _quiet(self, person: _Person, page: Page) -> None:
         """Waits until nothing more arrives, such as files a service worker keeps for later."""
