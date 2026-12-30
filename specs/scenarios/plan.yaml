@@ -49,7 +49,7 @@ scenarios:
     steps:
       # 75 turns. The fourth item comes with turn 64, on Monday of week 5, nine hours after the trial ended.
       - {play: "fri+4"}
-      - {as: sara, see: {plan.state: free, room.items: [rug, shelf, lamp, plant], room.next: null, room.bar: 0, room.complete: false}}
+      - {as: sara, see: {plan.state: free, room.items: [rug, shelf, lamp, plant], room.next: null, room.bar: 0, room.complete: false, room.missing: [{item: frame, needs: plus}, {item: samovar, needs: plus}, {item: tea, needs: plus}]}}
       - {as: sara, do: buyPlus, with: {period: month}}
       - {as: sara, see: {room.items: [rug, shelf, lamp, plant], room.next: frame, room.chooser: nima, room.bar: 0, room.complete: false}}
 

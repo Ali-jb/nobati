@@ -37,7 +37,7 @@ scenarios:
     covers: [GAME-4]
     start: trio_week2
     steps:
-      - {as: nima, see: {room.next: rug, room.chooser: sara}}
+      - {as: nima, see: {room.next: rug, room.chooser: sara, room.missing.0: {item: rug, needs: null}, room.missing.6: {item: tea, needs: shelf}}}
       - {as: sara, do: chooseItem, with: {item: plant}}
       - {as: sara, do: chooseItem, with: {item: lamp}}
       - {as: nima, do: chooseItem, with: {item: shelf}, fails: not_yours}

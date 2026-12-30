@@ -142,7 +142,7 @@ view:
       can: [command]                                       # what would succeed for me now, in the order of commands above
   reminder: [turn id]                                      # empty when there is none
   news: [{id: id, key: copy key, values: {name: value}}]
-  room: {items: [item], next: item or null, chooser: member id or null, bar: number, goal: 16, complete: bool}   # complete: all seven are there
+  room: {items: [item], next: item or null, chooser: member id or null, bar: number, goal: 16, complete: bool, missing: [{item: item, needs: plus|shelf or null}]}   # complete: all seven are there. missing: in the order of GAME-3, with what an item still needs
   recap: {week_start: date, done: number, lines: [{member: member id, key: rescue|for_everyone|did_chore|did_daily, values: {name: value}, can_thank: bool}]}   # or null
   cards: [text]
   balance: {house: balanced|uneven, mine: number or null}  # percent of an equal share, null before the first full week
