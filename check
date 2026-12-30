@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Runs the checks described in docs/engineering/testing.md. Success is one line."""
-import subprocess, sys
+import os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-what = sys.argv[1] if len(sys.argv) > 1 else ""
+args = sys.argv[1:]
 
-if subprocess.run([sys.executable, "-B", ROOT / "specs/check.py"]).returncode:
+if args == ["specs"]:
+    sys.exit(subprocess.run([sys.executable, "-B", ROOT / "specs/check.py"]).returncode)
+python = ROOT / "app/.venv/bin/python"
+if not python.exists():
+    print("app/.venv is missing: run ./setup")
     sys.exit(1)
-if what != "specs":
-    print("app: not built yet")
-    sys.exit(0 if not what or what == "all" else 1)
+os.execv(python, [str(python), "-B", str(ROOT / "app/tests/run.py"), *args])
