@@ -411,7 +411,8 @@ scenarios:
       - {as: sara, tap: demo.next_day}
       - {as: sara, tap: {text: سارا}, within: demo.label}
       - {as: sara, tap: tabs.week}
-      - {as: sara, shows: [{key: week.open_title, chore: ظرف‌ها, day: دوشنبه}]}
+      # Tuesday's groceries come before the dishes she left open on Monday.
+      - {as: sara, shows: [{key: week.your_turn_today, name: سارا}, {text: خرید}]}
       - {as: sara, tap: demo.restart_story}
       - {as: sara, shows: [guess.title]}
       - {as: sara, hides: [tabs.week]}
