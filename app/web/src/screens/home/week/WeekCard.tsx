@@ -88,7 +88,7 @@ function Body({ view, picked, commands, onDone, onThanksOver, onCant, onDraw }: 
   return (
     <Card turn={turn} title={<h1 className="open-title">{title}</h1>}>
       <p>{turn.card ? t('week.your_card', { card: turn.card }) : t('week.open_text')}</p>
-      <div className={draw || finish ? 'two' : 'one'}>
+      <div className={draw ? 'two' : 'one'}>
         {finish && (
           <Button {...commands.button('finishCard')} onPress={() => commands.run('finishCard', turn.id)}>
             {t('week.card_done')}
