@@ -91,12 +91,19 @@ async def play_scenario(item: dict[str, Any], result: dict[str, Any]) -> None:
         await driver.stop()
 
 
+def measures_time(item: dict[str, Any]) -> bool:
+    """It says within how many milliseconds an answer comes, so nothing else may run next to it."""
+    return any("ms" in step.get("raw", {}).get("expect", {}) for step in item.get("steps", []))
+
+
 def play_all(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    if len(items) < 2:
-        results = [play(i) for i in items]
-    else:
-        with ProcessPoolExecutor(min(6, len(items), os.cpu_count() or 1)) as pool:
-            results = list(pool.map(play, items))
+    alone = [i for i in items if measures_time(i)] if len(items) > 1 else items
+    together = [i for i in items if i not in alone]
+    results = []
+    if together:
+        with ProcessPoolExecutor(min(6, len(together), os.cpu_count() or 1)) as pool:
+            results = list(pool.map(play, together))
+    results += [play(i) for i in alone]
     for r in results:
         if r["said"]:
             log(f"== {r['id']} printed\n{r['said'].rstrip()}")

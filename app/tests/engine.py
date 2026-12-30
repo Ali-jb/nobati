@@ -349,6 +349,8 @@ class Engine:
         self.learn(person, reply.body["view"])
         if command in JOINING and person not in self.members:
             self.members.append(person)
+        if command == "leaveHouse" and person in self.members:
+            self.members.remove(person)
 
     async def do(self, step: dict[str, Any]) -> None:
         await self.prepare(step.get("as", "sara"))
