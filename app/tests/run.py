@@ -25,8 +25,8 @@ from engine import Engine, ScenarioError, steps_of  # noqa: E402
 
 SPECS = ROOT / "specs"
 LOG = ROOT / ".check" / "last.log"
-LIMITS = {"specs": 1, "code": 10, "split": 1, "api": 20, "screens": 90}
-USAGE = "usage: ./check [specs|code|split|screens|all|<area>|<scenario ID>|red <area|all>]"
+LIMITS = {"specs": 1, "code": 10, "split": 1, "api": 20, "db": 60, "screens": 90}
+USAGE = "usage: ./check [specs|code|split|db|screens|all|<area>|<scenario ID>|red <area|all>]"
 
 
 def load(name: str) -> dict[str, Any]:
@@ -188,6 +188,31 @@ def run(layer: str, items: list[dict[str, Any]]) -> str:
     return f"{layer} ok: {len(results)} {what}{db}, {timed(layer, started)}"
 
 
+def db(items: list[dict[str, Any]]) -> str:
+    """The API scenarios on real MongoDB. Those that stop the database run last, alone."""
+    import database
+    from api import needs_db
+
+    started = time.monotonic()
+    chosen = [i for i in items if i["layer"] == "api"]
+    try:
+        database.start()
+        results = play_all([i for i in chosen if not needs_db(i)])
+        results += [r for i in chosen if needs_db(i) for r in play_all([i])]
+    except database.NoDatabase as problem:
+        raise Stop(f"db: {problem}") from problem
+    finally:
+        database.remove()
+    failed = [r for r in results if r["error"]]
+    for r in failed:
+        log(report(r))
+    if failed or len(results) != len(chosen):
+        played = f"{len(failed)} of {len(chosen)} scenarios failed, {len(results)} played"
+        head = f"db: {played}, all in .check/last.log"
+        raise Stop("\n".join([head, *map(report, failed[:5])]))
+    return f"db ok: {len(results)} scenarios, {timed('db', started)}"
+
+
 def screens(items: list[dict[str, Any]]) -> str:
     if not (TESTS / "browser.py").exists():
         return "screens: not built yet"
@@ -229,7 +254,7 @@ def one(item: dict[str, Any]) -> str:
         from api import needs_db
 
         if needs_db(item):
-            return f"{item['id']}: needs db, not played"
+            return f"{item['id']}: needs MongoDB, played only by ./check db"
     [result] = play_all([item])
     lines = [f"  {s}" for s in result["steps"]]
     if result["error"]:
@@ -254,10 +279,12 @@ def main(args: list[str]) -> str:
     if what in ("", "all"):
         done = [specs().split(":")[0], code(), run("split", of["split"]), run("api", of["api"])]
         if what == "all":
-            done.append(screens(items))
+            done += [db(items), screens(items)]
         return "; ".join(done)
     if what == "code":
         return code()
+    if what == "db":
+        return db(items)
     if what == "screens":
         specs()
         return screens(items)

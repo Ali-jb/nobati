@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 
+import database
 from driver import Failed, Names, Reply
 from engine import MISSING, Engine, matches, short, start_steps
 from nobati.shell.http import create_app
@@ -40,6 +41,7 @@ class ApiDriver:
     def __init__(self, scenario: dict[str, Any], starts: dict[str, Any], contract: dict[str, Any]):
         self.scenario, self.starts, self.contract = scenario, starts, contract
         self.real = any("log" in r or "restart" in r for r in raw_steps(scenario))
+        self.mongo = ""
         self.clients: dict[str, httpx.AsyncClient] = {}
         self.transport: httpx.AsyncBaseTransport | None = None
         self.process: subprocess.Popen[bytes] | None = None
@@ -48,6 +50,7 @@ class ApiDriver:
         self.now = ""
 
     async def start(self) -> None:
+        self.mongo = database.fresh()
         if self.real:
             with socket.socket() as s:
                 s.bind(("127.0.0.1", 0))
@@ -56,13 +59,13 @@ class ApiDriver:
             self.transport = httpx.AsyncHTTPTransport()
             await self.serve(test_mode=True)
         else:
-            app = create_app(Settings(test_mode=True))
+            app = create_app(Settings(test_mode=True, mongo_url=self.mongo))
             self.lifespan = app.router.lifespan_context(app)
             await self.lifespan.__aenter__()
             self.transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
 
     async def serve(self, test_mode: bool) -> None:
-        env = {**os.environ, "PYTHONPATH": str(SERVER), "PUBLIC_URL": self.url, "MONGO_URL": ""}
+        env = {**os.environ, "PYTHONPATH": str(SERVER), "PUBLIC_URL": self.url, "MONGO_URL": self.mongo}
         env["TEST_MODE"] = "on" if test_mode else "off"
         port = self.url.rsplit(":", 1)[1]
         command = [sys.executable, "-B", "-m", "uvicorn", "nobati.main:app", "--port", port]
@@ -130,10 +133,15 @@ class ApiDriver:
         raw = step["raw"]
         if "restart" in raw:
             self.kill()
+            if raw["restart"] == "everything":
+                database.pause()
+                database.resume()
             test_mode = raw.get("test_mode", True)
             await self.serve(test_mode)
             if test_mode:  # the clock was in the old process
                 await self.clock(self.now)
+        elif "database" in raw:
+            await asyncio.to_thread(database.pause if raw["database"] == "stop" else database.resume)
         elif "log" in raw:
             self.read_log(raw["log"]["lacks"], names)
         elif "path" in raw:
@@ -143,10 +151,10 @@ class ApiDriver:
 
     def text(self, written: Any, names: Names) -> str:
         if isinstance(written, dict) and "secret" in written:
-            cookies = [c.value for c in self.client(written["secret"]).cookies.jar]
-            if not cookies or not cookies[0]:
+            cookies = sorted((c.value or "" for c in self.client(written["secret"]).cookies.jar), key=len)
+            if not cookies or not cookies[-1]:
                 raise Failed(f"expected a cookie for {written['secret']}, found none")
-            return cookies[0]
+            return cookies[-1]  # the longest one is the secret
         if isinstance(written, dict) and "code" in written:
             return str(names.value(written["code"], "house.invite_code"))
         return str(written)

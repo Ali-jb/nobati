@@ -34,6 +34,7 @@ Time limits are goals to hold, and the runner reports a layer that passes its li
 | `./check` | `specs`, `code`, `split` and `api` |
 | `./check week` | Only the scenarios of one area |
 | `./check WEEK-S04` | One scenario, with every step shown |
+| `./check db` | The API scenarios on a real MongoDB, which Docker starts and removes |
 | `./check all` | Everything needed before main |
 
 Parts that need the app report "not built yet" until it exists.

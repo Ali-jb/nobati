@@ -158,6 +158,8 @@ class Engine:
         if kind in self.driver.own_steps:
             for p in {*self.members, *([person] if "as" in step else [])}:
                 await self.refresh(p)
+                if self.views.get(p) and p not in self.members:  # joined through a screen
+                    self.members.append(p)
             self.reader = person
             await self.driver.play(step, self)
         elif kind == "now":
