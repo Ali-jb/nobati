@@ -83,7 +83,7 @@ A house is saved as one document, so a command is saved completely or not at all
 | Part | Choice | Why |
 |---|---|---|
 | Server | Python 3.14, FastAPI, Pydantic | You can read and review it |
-| Database | MongoDB 8, official async driver (PyMongo) | You know it, and a house fits one document. The older Motor driver is past its end of life. |
+| Database | MongoDB (6.0 on Darkube and in the checks), official async driver (PyMongo) | You know it, and a house fits one document. The older Motor driver is past its end of life. |
 | Screens | React with TypeScript, built by Vite | The most widely used combination, so agents write it well and help is easy to find |
 | Controls | React Aria Components | Sliders, dialogs and choice lists that already work with keyboard, screen readers and right-to-left. These are the hardest parts to get right by hand. Its documentation does not confirm that the slider works right-to-left, so this was tried in a browser: it does. |
 | Styles | The CSS files from the design system, used directly | They exist and are approved. A second styling system would only drift from them. |

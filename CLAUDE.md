@@ -2,7 +2,7 @@
 
 A Persian web app that helps people who live together agree on who does which chore. This version is a demo.
 
-**Status:** milestones 2 to 5 of `docs/engineering/plan.md` are built, and every scenario passes. Left: the first release on Darkube (rest of milestone 1) and milestone 6.
+**Status:** milestones 1 to 5 of `docs/engineering/plan.md` are done, and the app is online at https://nobati.darkube.ir. Next is milestone 6.
 
 ## How we work
 

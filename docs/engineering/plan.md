@@ -4,7 +4,7 @@ Each milestone ends with everything on `main`, all checks passing, and something
 
 | # | Milestone | Done when |
 |---|---|---|
-| 1 | **Foundation:** Docker, empty server and screens, scenario runners | `docker compose up` shows an empty page, the same image answers on its `darkube.app` address, and every scenario runs and fails |
+| 1 | **Foundation:** Docker, empty server and screens, scenario runners | `docker compose up` shows an empty page, the same image answers on its Darkube address, and every scenario runs and fails |
 | 2 | **Agreement:** house, chores, setup, split | Three people can reach an agreement through the API |
 | 3 | **Living:** week, make-up cards | Weeks pass, chores rotate, and missed turns behave as specified |
 | 4 | **Fun and sample house:** room, thanks, recap, plan, demo | The sample house plays the whole story through the API |

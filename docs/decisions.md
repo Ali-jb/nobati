@@ -22,7 +22,7 @@ Most sources were read as search summaries, so treat the numbers as directional.
 | Devices | Real phones join by link, and a sample house works on one device | Founder's choice |
 | Moving in or out | New split from the next week; removal needs everyone else | Founder's choice |
 | Models | Smaller models do most of the building; Opus only for [critical parts](engineering/plan.md#who-does-what) and the main session | Founder's choice, to lower token cost |
-| Hosting | [Hamravesh Darkube](engineering/deployment.md), as a Docker image, on a free `darkube.app` address | Founder's choice, instead of running it on their own computer. The free address comes with https, which a plain IP does not, and installing the app needs it. |
+| Hosting | [Hamravesh Darkube](engineering/deployment.md), as a Docker image, on the free address https://nobati.darkube.ir | Founder's choice, instead of running it on their own computer. Addresses under `darkube.app` are filtered inside Iran. The free address comes with https, which a plain IP does not, and installing the app needs it. |
 | Merging | The agent moves finished work to main when all checks pass | Founder's choice |
 | Backend | Python with FastAPI | The founder knows Python and can review the important logic |
 | Database | MongoDB | The founder knows it, and a house fits one document. Revisit when real billing arrives. |
