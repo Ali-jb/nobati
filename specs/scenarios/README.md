@@ -30,7 +30,7 @@ Every scenario starts with an empty app and plays its start first. Keep each one
 | `as: sara, see: {path: expected}` | Read the view and compare. |
 | `as: sara, nowhere: [a, b]` | None of these keys or values appear anywhere in the view. |
 | `..., gives: {code: {length: 8}}` | The command returned exactly these fields next to `view`. |
-| `together: [step, step]` | Send these commands at the same moment. With `one_fails: code`, exactly one of them must fail, with this error. |
+| `together: [step, step]` | Send these commands at the same moment. With `one_fails: code`, exactly one of them must fail, with this error. In screen scenarios it can hold taps too: the same tap twice is a double tap. |
 | `play: "fri"` | Until the end of that house day, at 19:00 of each day, every turn that is `today` is marked done by its owner. Other turns are left alone. The clock then stands at 03:59 the next morning. |
 | `raw: {...}` | Only for the quality area: an HTTP request written out. The shape is described at the top of `quality.yaml`. |
 

@@ -119,7 +119,7 @@ view:
     - id: id
       state: open|accepted
       kind: add|edit|remove|remove_member
-      chore: chore or null                                 # as it would become
+      chore: chore or null                                 # as it would become: name, icon, type and days
       chore_id: id or null
       member: member id or null
       by: member id
