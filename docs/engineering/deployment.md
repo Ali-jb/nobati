@@ -23,8 +23,8 @@ The app is one Docker image. The live version runs on [Hamravesh Darkube](https:
 
 Releases happen only when the founder asks, from a `main` where `./check all` passes.
 
-1. `docker build --platform linux/amd64 -t <registry address>/nobati:<commit> .`
-2. `docker push <registry address>/nobati:<commit>`
+1. `docker build --platform linux/amd64 -t registry.hamdocker.ir/nobati/nobati:<commit> .`
+2. `docker push registry.hamdocker.ir/nobati/nobati:<commit>`
 3. Set the new tag in the console. Darkube starts the new version and stops the old one when the new one is ready.
 
 The tag is always the short commit ID, never `latest`, so it is clear what is running. **To go back**, set the previous tag. Darkube documents no rollback button. Steps 1 to 3 can become one command later with Darkube's deploy token, which is a secret as well.
@@ -33,7 +33,7 @@ The tag is always the short commit ID, never `latest`, so it is clear what is ru
 
 The documentation leaves these open. They are settled in milestone 1, by putting an empty page online before there is much to break.
 
-- The exact image path inside the registry
+- The exact image path inside the registry. We expect `registry.hamdocker.ir/nobati/nobati`, after the account name `nobati`. The first push will show it.
 - Whether an app can use the private registry directly. One page describes it, another says to ask support.
 - Which MongoDB versions are offered. The app needs no replica set.
 - The smallest sizes on offer, and the real monthly cost
@@ -50,7 +50,7 @@ Then open `http://localhost:8000`. It starts the app and `mongo:8.0`, with data 
 
 - Screens are built with Node, then copied into a small Python image that serves both screens and API.
 - Listens on `0.0.0.0`, runs without root rights, writes no files, and ends open requests before it stops.
-- **Base images inside Iran:** Docker Hub is often unreachable, so `IMAGE_REGISTRY` can point to the mirror `hub.hamdocker.ir/library`. Package mirrors are set the same way. No other file changes.
+- **Building inside Iran:** servers abroad are often very slow, so `.env` can point to mirrors: `IMAGE_REGISTRY=hub.hamdocker.ir/library`, `PIP_INDEX=https://package-mirror.liara.ir/repository/pypi/simple/` and `NPM_REGISTRY=https://package-mirror.liara.ir/repository/npm/`. Package fingerprints are fixed in the lock files, so a mirror cannot change a package unnoticed.
 
 ## Settings
 
