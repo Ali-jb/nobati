@@ -219,3 +219,11 @@ scenarios:
       - {as: sara, see: {demo.start: running}}
       - {now: "sun+1 10:30"}
       - {as: sara, see: {demo.start: running}}
+
+  - id: DEMO-S13
+    title: A sample house cannot be opened on another device
+    covers: [DEMO-1, HOUSE-11]
+    start: empty
+    steps:
+      - {as: sara, do: createDemo, with: {start: story}}
+      - {as: sara, do: createMoveCode, fails: not_possible}

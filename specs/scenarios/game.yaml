@@ -228,3 +228,16 @@ scenarios:
       - {as: sara, see: {news.0.key: thanks_turn}}
       - {now: "sat+1 20:00"}
       - {as: sara, nowhere: [thanks_turn]}
+
+  - id: GAME-S17
+    title: Thanks for one person do not use up the thanks for the next one
+    covers: [GAME-7, WEEK-13]
+    start: trio
+    steps:
+      - {as: sara, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, do: sendThanks, with: {turn: ironing@sat}}
+      - {as: sara, do: undoDone, with: {turn: ironing@sat}}
+      - {as: arash, do: doForEveryone, with: {chore: ironing}}
+      - {as: nima, see: {turns.ironing@sat.can: {has: sendThanks}}}
+      - {as: nima, do: sendThanks, with: {turn: ironing@sat}}
+      - {as: arash, see: {news.0.key: thanks_turn, news.0.values.name: نیما}}

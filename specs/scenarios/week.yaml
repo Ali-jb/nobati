@@ -414,10 +414,15 @@ scenarios:
     steps:
       - {now: "thu 20:00"}
       - {as: arash, do: drawCard, with: {turn: dishes@mon}}
-      # Without the card it would disappear on Friday at 04:00.
+      - {as: sara, see: {turns.dishes@mon.state: open, turns.dishes@mon.owner: null, turns.dishes@mon.card: null}}
+      # For the others it disappears on Friday at 04:00, as it would without a card.
+      - {now: "fri 04:00"}
+      - {as: sara, see: {turns.dishes@mon: absent}}
+      - {as: sara, do: markDone, with: {turn: dishes@mon}, fails: not_found}
+      - {as: sara, do: sendThanks, with: {turn: dishes@mon}, fails: not_found}
       - {now: "thu+1 19:59"}
       - {as: arash, see: {turns.dishes@mon.state: open, turns.dishes@mon.card: {not: null}}}
-      - {as: sara, see: {turns.dishes@mon.state: open, turns.dishes@mon.owner: null, turns.dishes@mon.card: null}}
+      - {as: sara, see: {turns.dishes@mon: absent}}
       - {now: "thu+1 20:00"}
       - {as: arash, see: {turns.dishes@mon: absent}}
 
@@ -482,6 +487,21 @@ scenarios:
           - {as: arash, do: takeTurn, with: {turn: dishes@sat}}
         one_fails: not_possible
       - {as: sara, see: {turns.dishes@sat.owner: {one_of: [nima, arash]}, turns.dishes@sat.state: today}}
+
+  - id: WEEK-S39
+    title: When two swaps are forgotten at once, the turn goes back to the person who had it first
+    covers: [WEEK-10]
+    start: trio
+    steps:
+      - {as: sara, do: cantToday, with: {turn: dishes@sat}}
+      - {as: arash, do: takeTurn, with: {turn: dishes@sat}}
+      - {as: sara, see: {turns.dishes@mon.owner: sara}}
+      - {now: "sun 10:00"}
+      - {as: nima, do: cantToday, with: {turn: dishes@sun}}
+      - {as: sara, do: takeTurn, with: {turn: dishes@sun}}
+      - {as: sara, see: {turns.dishes@mon.owner: nima}}
+      - {as: sara, do: leaveHouse}
+      - {as: nima, see: {turns.dishes@mon.owner: arash, turns.dishes@mon.state: planned}}
 
   - id: WEEK-S38
     title: Last week's turn done late stays in sight until the day ends

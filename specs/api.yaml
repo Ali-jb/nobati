@@ -44,7 +44,7 @@ commands:
   editHouse: {in: {house: optional text, cat: optional text}, fails: []}
   renameMe: {in: {name: text}, fails: [name_taken]}
   newInvite: {in: {}, gives: {code: text}, fails: [not_possible]}      # not in a sample house
-  createMoveCode: {in: {}, gives: {code: text}, fails: []}
+  createMoveCode: {in: {}, gives: {code: text}, fails: [not_possible]} # not in a sample house
   leaveHouse: {in: {}, fails: []}                     # returns {view: null}
   proposeRemoval: {in: {member: id}, fails: [busy, not_found, not_possible]}
 

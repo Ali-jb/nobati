@@ -375,6 +375,26 @@ scenarios:
       - {as: sara, do: leaveHouse}
       - {as: nima, do: joinHouse, with: {code: last_code, name: نیما}, fails: bad_link}
 
+  - id: HOUSE-S35
+    title: The draft counts this week's work for what the chore is now, not for what it becomes
+    covers: [HOUSE-13, SPLIT-7]
+    start: trio
+    steps:
+      - {now: "wed 19:00"}
+      - {as: sara, do: editChore, with: {chore: kitchen, type: own}, call: own_kitchen}
+      - {as: nima, do: answerChange, with: {change: own_kitchen, accept: true}}
+      - {as: arash, do: answerChange, with: {change: own_kitchen, accept: true}}
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3, trash: 3, groceries: 3, kitchen: 3, dusting: 3}}
+      # The same as when everyone has done their work up to Wednesday evening.
+      - as: sara
+        see:
+          draft.owners.toilet: mina
+          draft.owners.vacuuming: arash
+          draft.owners.trash: nima
+          draft.owners.groceries: sara
+          draft.owners.dusting: sara
+
   - id: HOUSE-S33
     title: A device stays with its real house, and leaves a sample house when it joins one
     covers: [HOUSE-2]

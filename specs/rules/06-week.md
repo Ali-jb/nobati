@@ -27,7 +27,7 @@ A view shows this week's turns, plus earlier ones that are open, were moved into
 
 - **WEEK-8** `cantToday` works for the owner of a turn that is `today`. The turn becomes `offered`. The others see the chore and that it needs someone, without the owner's name. It gives `not_possible` for a turn that is still planned or was already moved or taken over.
 - **WEEK-9** `takeTurn` lets another active member take an offered turn until its day ends. The owner gets `not_possible`. They become its owner. Both see it: the first owner gets news with the helper's name.
-- **WEEK-10** Taking a `daily` turn is a swap. The helper's next turn of that chore after today goes to the first owner, even if it is in a later week. If one of them leaves or the chore stops being `daily` before that, the swap is forgotten and a turn that was already exchanged goes back to the helper.
+- **WEEK-10** Taking a `daily` turn is a swap. The helper's next turn of that chore after today goes to the first owner, even if it is in a later week. If one of them leaves or the chore stops being `daily` before that, the swap is forgotten and a turn that was already exchanged goes back to the helper. When several swaps are forgotten at once, the newest goes back first.
 - **WEEK-11** Taking a `turn` or `split` turn gives the helper the credit, by the helper's own points.
 - **WEEK-12** If nobody has taken an offered turn when its day ends, it moves to the next day with the same owner, and becomes a normal turn again. This happens once per turn. The owner gets news about it.
 
@@ -45,6 +45,6 @@ A view shows this week's turns, plus earlier ones that are open, were moved into
 ## Make-up cards
 
 - **WEEK-18** `drawCard` gives the owner of an open turn one random card from the house's cards. Every card has the same chance, except that the last card this person drew is left out. One card per turn: a second draw gives `not_possible`.
-- **WEEK-19** Only the owner sees the card. For the others the turn is still `open`, and disappears after the usual three days. With a card, the turn stays for exactly 7 days from the moment of the draw.
+- **WEEK-19** Only the owner sees the card. For the others the turn is still `open` and disappears after the usual three days, so they cannot tell that a card was drawn. With a card, the turn stays for exactly 7 days from the moment of the draw.
 - **WEEK-20** `finishCard` makes the turn disappear for everyone. It gives no credit and no room progress. The owner can also still mark the chore itself done, and then the card is gone.
 - **WEEK-21** A house starts with these cards: «دسر جمعه با تو», «چای عصر با تو», «یه نوبت ظرف اضافه», «صبحونه‌ی جمعه با تو», «انتخاب فیلم با بقیه», «یه بغل نون تازه». `setCards` replaces them with 3 to 12 different texts, at once, for a house with everything (PLAN-2).

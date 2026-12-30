@@ -50,8 +50,8 @@ Rules that every other file relies on.
 |---|---|---|
 | My ratings, my guess, my news, my reminder | Yes | Never, in any form |
 | That an unfinished turn from an earlier day is mine | Yes | Never. They see the chore and the day, without a person. |
-| That I drew a make-up card, and which one | Yes | Never |
-| My running total | Yes, except in a house of two (SPLIT-12) | Only whether the house as a whole is balanced |
+| That I drew a make-up card, and which one | Yes | Never. A finished card only makes the open turn disappear earlier (WEEK-20). |
+| My running total | Yes, except when it would give away someone else's (SPLIT-12) | Only whether the house as a whole is balanced |
 | Planned, today's and done turns, with names and times | Yes | Yes |
 
 - **BASE-11** Nobody can read or change a house they are not a member of. The only exception is the short invite preview (HOUSE-6).

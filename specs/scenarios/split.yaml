@@ -319,6 +319,42 @@ scenarios:
       - {now: "sat+2 10:00"}
       - {as: nima, see: {house.living: true, balance.house: balanced}}
 
+  - id: SPLIT-S29
+    title: Someone who joins two people does not give away their totals
+    covers: [SPLIT-12, BASE-10]
+    start: pair
+    steps:
+      - {as: mina, do: joinHouse, with: {code: house.invite_code, name: مینا}}
+      - {as: mina, rates: {toilet: 3, vacuuming: 3}}
+      - {as: sara, do: acceptSplit}
+      - {as: nima, do: acceptSplit}
+      - {as: mina, do: acceptSplit}
+      - {play: "fri"}
+      - {now: "sat+1 10:00"}
+      # Mina's total would be the average of the other two, so each could work out the other's.
+      - {as: sara, see: {house.members: {count: 3}, balance.mine: null}}
+      - {as: nima, see: {balance.mine: null}}
+      - {as: mina, see: {me.status: active, balance.mine: null}}
+      # In week 5 the last three weeks are all weeks of three people.
+      - {play: "fri+3"}
+      - {now: "sat+4 10:00"}
+      - {as: sara, see: {balance.mine: {not: null}}}
+
+  - id: SPLIT-S30
+    title: The new round that begins when someone leaves counts who takes the turn after that
+    covers: [SPLIT-3, HOUSE-18]
+    start: trio
+    steps:
+      # Arash and Nima have had the toilet, so week 3 is for Sara.
+      - {play: "fri+1"}
+      - {now: "sun+2 10:00"}
+      - {as: sara, see: {turns.toilet@thu+2.owner: sara}}
+      - {as: sara, do: leaveHouse}
+      - {as: arash, do: takeTurn, with: {turn: toilet@thu+2}}
+      - {play: "fri+2"}
+      - {now: "sat+3 10:00"}
+      - {as: nima, see: {turns.toilet@thu+3.owner: nima}}
+
   - id: SPLIT-S21
     title: A new member starts level with the others, with nothing to catch up
     covers: [SPLIT-9]

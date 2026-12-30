@@ -18,12 +18,12 @@
 ## Editing
 
 - **HOUSE-10** Any member can change the house name and the cat name (`editHouse`), and everyone can change their own name (`renameMe`). Changes apply at once and need no agreement.
-- **HOUSE-11** `createMoveCode` gives a member a code of 8 characters to open the house as themselves in another browser, for example after installing the app. It works once, for 10 minutes, and a new code cancels the previous one. A wrong, used or old code gives `bad_link`. Both devices stay connected.
+- **HOUSE-11** `createMoveCode` gives a member a code of 8 characters to open the house as themselves in another browser, for example after installing the app. It works once, for 10 minutes, and a new code cancels the previous one. A wrong, used or old code gives `bad_link`. Both devices stay connected. A sample house belongs to one visitor, so there it gives `not_possible`.
 
 ## Moving in
 
 - **HOUSE-12** Someone who joins a living house becomes an arriving member. They have no turns and cannot act on turns. The active members get news that someone joined. During setup there is no news at all.
-- **HOUSE-13** The arriving member rates the chores that the app splits (SETUP-6). Then the house gets a **move-in change**: a draft split for next week that includes them. The draft is calculated like the split at the start of that week (SPLIT-1), counting the arriving member as active and every turn of this week that is not done yet, open ones included, as done by its owner. Turns without an owner do not count.
+- **HOUSE-13** The arriving member rates the chores that the app splits (SETUP-6). Then the house gets a **move-in change**: a draft split for next week that includes them. The draft is calculated like the split at the start of that week (SPLIT-1), counting the arriving member as active and every turn of this week that is not done yet, open ones included, as done by its owner, for what its chore is this week. Turns without an owner do not count.
 - **HOUSE-14** Every active member and the arriving member must accept it with `acceptSplit`. Anyone among them can swap in the draft (SETUP-11). The arriving member becomes active at the start of the week after the last acceptance, and the accepted draft decides that week's owners. If a member leaves or a chore change is accepted before then, the draft is made again.
 - **HOUSE-15** If a week starts before everyone has accepted, the draft is made again for the following week and all acceptances are cleared. The house goes on with its current members.
 - **HOUSE-16** Only one person can be arriving at a time. Until then others get `busy`.

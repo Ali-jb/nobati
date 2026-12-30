@@ -42,7 +42,7 @@ A wrong number of days gives `bad_input`, and so do any days for `daily` and `ow
 - **CHORE-8** In a living house, a change of name, icon or which day applies at once. Old and new days are paired in week order. A turn of today or later that is not done moves to its new day if that is today or later. Otherwise it stays where it is. An edit that also changes the type or the number of days is one change that everyone must accept.
 - **CHORE-9** In a living house, adding, removing, or changing the type or the number of days changes the deal. It becomes a change that everyone must accept.
 - **CHORE-10** A chore can have one change at a time, from the suggestion until it starts. Until then, every edit or removal of that chore gives `busy`.
-- **CHORE-11** A chore that is removed has no turns from the week the change starts. Work already done still counts.
+- **CHORE-11** A chore that is removed has no turns from the week the change starts. An offered turn of the day before then does not move on (WEEK-12), it disappears without news. Work already done still counts.
 
 ## Changes that need everyone
 

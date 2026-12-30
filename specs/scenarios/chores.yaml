@@ -340,6 +340,31 @@ scenarios:
       - {now: "sat+2 10:00"}
       - {as: sara, see: {changes: {count: 0}, chores.windows.type: split, turns.windows@sun+2.state: planned}}
 
+  - id: CHORE-S30
+    title: A day that is corrected twice still moves this week's turn
+    covers: [CHORE-8]
+    start: trio
+    steps:
+      - {now: "wed 10:00"}
+      - {as: nima, do: editChore, with: {chore: toilet, days: [mon]}}
+      - {as: nima, see: {turns.toilet@thu.date: "2026-12-31"}}
+      - {as: nima, do: editChore, with: {chore: toilet, days: [fri]}}
+      - {as: nima, see: {turns.toilet@thu.date: "2027-01-01", turns.toilet@thu.state: planned}}
+
+  - id: CHORE-S31
+    title: The last turn of a removed chore does not move into the new week
+    covers: [CHORE-11, WEEK-12]
+    start: trio
+    steps:
+      - {as: nima, do: removeChore, with: {chore: dusting}, call: no_dusting}
+      - {as: sara, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {as: arash, do: answerChange, with: {change: no_dusting, accept: true}}
+      - {now: "fri 12:00"}
+      - {as: sara, do: cantToday, with: {turn: dusting@fri}}
+      - {now: "sat+1 10:00"}
+      - {as: sara, see: {turns.dusting@fri: absent}}
+      - {as: sara, nowhere: [turn_moved]}
+
   - id: CHORE-S29
     title: When someone leaves, their open changes end and their accepted ones go on
     covers: [CHORE-15, CHORE-17]
